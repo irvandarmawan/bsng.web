@@ -185,7 +185,7 @@ P2          Sablon DTF tahan lama kalau tidak digosok panas dan tidak dikeringka
 ```text
 H2          Pengiriman
 P1          Dikirim dari Indonesia. Produksi 1–2 hari kerja, lalu pengiriman sesuai layanan yang dipilih di Shopee.
-P2          Penukaran ukuran mengikuti kebijakan pengembalian Shopee. Label belum dilepas, kaos belum dicuci.
+P2          Tidak melayani tukar ukuran karena sistem made-to-order. Pastikan cek tabel ukuran sebelum memesan.
 ```
 
 ### Pertanyaan singkat
@@ -198,7 +198,7 @@ Q   Berapa lama sampai?
 A   1–2 hari kerja untuk produksi, ditambah waktu kirim sesuai layanan di Shopee.
 
 Q   Bisa tukar ukuran?
-A   Bisa, selama mengikuti kebijakan pengembalian Shopee dan kondisi kaos masih baru.
+A   Tidak bisa. Semua kaos dicetak made-to-order sesuai pesanan, pastikan cek tabel ukuran sebelum checkout.
 
 Q   Apakah mengecil setelah dicuci?
 A   Combed 24s–30s menyusut minimal bila dicuci air dingin dan tidak dikeringkan dengan mesin panas.
