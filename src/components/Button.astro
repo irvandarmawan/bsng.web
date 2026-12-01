@@ -69,8 +69,11 @@ const cls = `btn btn--${variant} btn--${size}`;
     color: var(--paper);
   }
 
-  .btn--primary:hover {
+  .btn--primary:hover,
+  .btn--primary:focus-visible {
     background: var(--red-dark);
+    color: var(--paper);
+    border-color: var(--red);
   }
 
   .btn--ghost {
@@ -78,9 +81,21 @@ const cls = `btn btn--${variant} btn--${size}`;
     color: var(--paper);
   }
 
+  .btn--ghost:hover,
+  .btn--ghost:focus-visible {
+    color: var(--ink);
+    border-color: var(--paper);
+  }
+
   .btn--ghost-dark {
     border-color: var(--hairline-dark);
     color: var(--ink);
+  }
+
+  .btn--ghost-dark:hover,
+  .btn--ghost-dark:focus-visible {
+    color: var(--paper);
+    border-color: var(--ink);
   }
 
   .btn--disabled {
