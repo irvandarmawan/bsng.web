@@ -262,9 +262,9 @@ summary:focus-visible {
   .cursor__dot {
     position: absolute;
     display: block;
-    width: 8px;
-    height: 8px;
-    margin: -4px 0 0 -4px;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
     background: var(--red);
     transition:
       transform 140ms var(--ease-brut),
@@ -273,60 +273,65 @@ summary:focus-visible {
 
   .cursor__box {
     position: absolute;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    margin: -18px 0 0 -18px;
-    border: 1px solid var(--hairline);
+    display: block;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
     background: transparent;
     transition:
-      width 220ms var(--ease-brut),
-      height 220ms var(--ease-brut),
-      margin 220ms var(--ease-brut),
-      border-color 160ms linear,
-      background-color 160ms linear;
+      width 180ms var(--ease-brut),
+      height 180ms var(--ease-brut),
+      margin 180ms var(--ease-brut),
+      border-color 140ms linear;
     will-change: transform;
   }
 
   .cursor__label {
+    position: absolute;
+    top: 100%;
+    left: 100%;
+    margin: 4px 0 0 4px;
+    padding: 2px 5px;
+    background: var(--red);
     font-family: var(--mono);
-    font-size: 9px;
+    font-size: 8px;
     font-weight: 700;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.14em;
+    line-height: 1.2;
     text-transform: uppercase;
-    color: var(--ink);
+    color: var(--paper);
     opacity: 0;
-    transform: scale(0.8);
+    transform: translate3d(-4px, -4px, 0);
     transition:
       opacity 140ms linear,
       transform 140ms var(--ease-brut);
     white-space: nowrap;
   }
 
-  /* Saat di atas elemen ber-`data-cursor`: kotak membesar, label muncul */
+  /* Saat di atas elemen ber-`data-cursor`: kotak tetap transparan, label muncul di sudut luar */
   .cursor.is-active .cursor__box {
-    width: 64px;
-    height: 64px;
-    margin: -32px 0 0 -32px;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
     border-color: var(--red);
-    background: var(--red);
+    background: transparent;
   }
 
   .cursor.is-active .cursor__label {
     opacity: 1;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0);
   }
 
   .cursor.is-active .cursor__dot {
-    opacity: 0;
-    transform: scale(0.4);
+    opacity: 1;
+    transform: scale(1);
   }
 
   .cursor.is-down .cursor__box {
-    width: 26px;
-    height: 26px;
-    margin: -13px 0 0 -13px;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
   }
 
   .cursor.is-hidden .cursor__dot,
