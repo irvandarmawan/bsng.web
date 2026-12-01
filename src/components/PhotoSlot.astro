@@ -67,13 +67,9 @@ const dim = DIMS[ratio];
   .slot img {
     display: block;
     width: 100%;
+    height: auto;
     aspect-ratio: var(--slot-ratio);
     object-fit: cover;
-  }
-
-  /* Tanpa caption, gambar saja yang menentukan tinggi slot. */
-  .slot:not(:has(.slot__figcaption)) img {
-    height: 100%;
   }
 
   /* Hanya slot kosong yang bertanda dashed. */

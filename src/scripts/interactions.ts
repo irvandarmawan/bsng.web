@@ -99,7 +99,7 @@ function bootScrollProgress() {
 }
 
 function bootReveal() {
-  const nodes = $$('[data-reveal], [data-reveal-line]');
+  const nodes = $$<HTMLElement>('[data-reveal], [data-reveal-line]');
 
   if (!nodes.length) return;
 
@@ -108,28 +108,53 @@ function bootReveal() {
     return;
   }
 
+  // Aktifkan mode animasi hanya setelah JS siap agar konten tidak pernah terjebak tersembunyi.
+  document.documentElement.classList.add('js-reveal');
+
   // Stagger otomatis: elemen di dalam [data-stagger] diberi --delay berurutan.
   $$('[data-stagger]').forEach((group) => {
     const step = Number(group.getAttribute('data-stagger')) || 70;
-    $$('[data-reveal], [data-reveal-line]', group).forEach((el, i) => {
+    $$<HTMLElement>('[data-reveal], [data-reveal-line]', group).forEach((el, i) => {
       if (!el.style.getPropertyValue('--delay')) {
         el.style.setProperty('--delay', `${i * step}ms`);
       }
     });
   });
 
+  const reveal = (el: Element) => {
+    el.classList.add('is-in');
+  };
+
+  // Segera tampilkan elemen yang sudah berada di atas atau di dalam viewport awal.
+  const sweep = () => {
+    const limit = window.innerHeight * 0.98;
+    nodes.forEach((n) => {
+      if (n.classList.contains('is-in')) return;
+      const rect = n.getBoundingClientRect();
+      if (rect.top <= limit) reveal(n);
+    });
+  };
+
+  requestAnimationFrame(sweep);
+
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-in');
+        reveal(entry.target);
         io.unobserve(entry.target);
       });
     },
-    { rootMargin: '0px 0px -12% 0px', threshold: 0.12 },
+    { rootMargin: '0px 0px -2% 0px', threshold: 0.01 },
   );
 
   nodes.forEach((n) => io.observe(n));
+
+  // Pengaman tambahan saat scroll & timeout agar tidak ada gambar/elemen tertinggal tersembunyi.
+  window.addEventListener('scroll', sweep, { passive: true });
+  window.setTimeout(() => {
+    nodes.forEach(reveal);
+  }, 1800);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -299,7 +324,7 @@ function bootLookbook() {
 
   let index = 0;
   let timer = 0;
-  let locked = !reducedMotion();
+  let locked = false;
 
   // Pramuat semua bingkai supaya transisi wipe tidak menunggu jaringan.
   frames.forEach((f) => {
@@ -652,17 +677,27 @@ export function boot() {
   if (booted) return;
   booted = true;
 
-  bootPreloader();
-  bootScrollProgress();
-  bootCursor();
-  bootReveal();
-  bootDrawer();
-  bootLookbook();
-  bootSizeSelector();
-  bootLightbox();
-  bootAccordion();
-  bootKeyNav();
-  initPwa();
+  const steps: Array<() => void> = [
+    bootPreloader,
+    bootScrollProgress,
+    bootCursor,
+    bootReveal,
+    bootDrawer,
+    bootLookbook,
+    bootSizeSelector,
+    bootLightbox,
+    bootAccordion,
+    bootKeyNav,
+    initPwa,
+  ];
+
+  for (const step of steps) {
+    try {
+      step();
+    } catch (err) {
+      console.error('[BSNG boot]', err);
+    }
+  }
 }
 
 if (typeof document !== 'undefined') {
