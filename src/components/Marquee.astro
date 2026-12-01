@@ -13,15 +13,20 @@ interface Props {
 }
 
 const { items, duration = 34, size = 'label', strongEvery = 0, class: cls = '' } = Astro.props;
+// Ulangi daftar item di dalam tiap grup agar lebar satu grup selalu melebihi layar lebar
+// sehingga transisi loop -50% benar-benar mulus tanpa celah atau lompatan.
+const repeats = items.length <= 5 ? 3 : 2;
+const repeatedItems = Array.from({ length: repeats }, () => items).flat();
 const groups = [0, 1];
+const effectiveDuration = duration * repeats;
 ---
 
 <div class:list={['marquee', size === 'big' && 'marquee--big', cls]} aria-hidden="true">
-  <div class="marquee__track" style={`--marquee-dur:${duration}s`}>
+  <div class="marquee__track" style={`--marquee-dur:${effectiveDuration}s`}>
     {
       groups.map(() => (
         <div class="marquee__group">
-          {items.map((item, i) => (
+          {repeatedItems.map((item, i) => (
             <span
               class:list={[
                 'marquee__item',
