@@ -1,0 +1,127 @@
+---
+// Pemilih ukuran interaktif: chip S–XXL + ringkasan dimensi live.
+// Menyinkronkan baris <SizeTable /> dalam [data-size-root] yang sama lewat
+// src/scripts/interactions.ts. Tidak menyimpan angka bisnis — dibaca dari tabel.
+import { SIZES } from '../config/site';
+
+interface Props {
+  active?: string;
+  /** Template label CTA yang ikut berganti, `%s` diganti ukuran. Kosongkan = tanpa CTA. */
+  ctaTpl?: string;
+  ctaHref?: string;
+  /** Tampilkan baris dimensi live. */
+  readout?: boolean;
+}
+
+const { active = 'M', ctaTpl, ctaHref, readout = true } = Astro.props;
+const initial = SIZES.find((s) => s.size === active) ?? SIZES[1];
+---
+
+<div class="picker" data-size-root>
+  <p class="picker__hint label" id="size-pick-hint">Pilih ukuran</p>
+
+  <div class="size-pick" role="group" aria-labelledby="size-pick-hint">
+    {
+      SIZES.map((row) => (
+        <button
+          type="button"
+          class="size-pick__btn"
+          data-size-btn={row.size}
+          aria-pressed={row.size === active ? 'true' : 'false'}
+          aria-label={`Ukuran ${row.size}, lebar dada ${row.chest} cm, panjang badan ${row.length} cm`}
+        >
+          {row.size}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    readout && (
+      <div class="size-readout" aria-live="polite">
+        <span class="size-readout__k label">Ukuran terpilih</span>
+        <span data-size-out>
+          <span class="size-readout__val">{initial.size}</span>
+          <span class="size-readout__x">/</span>
+          <span class="size-readout__val">
+            {initial.chest} × {initial.length} cm
+          </span>
+        </span>
+        <span data-size-label class="size-readout__k">
+          Lebar dada <span class="size-readout__val">{initial.chest} cm</span>{' '}
+          <span class="size-readout__x">×</span> Panjang badan{' '}
+          <span class="size-readout__val">{initial.length} cm</span>
+        </span>
+      </div>
+    )
+  }
+
+  {
+    ctaTpl && (
+      <div class="picker__cta">
+        {ctaHref ? (
+          <a
+            class="btn btn--primary btn--md"
+            href={ctaHref}
+            data-size-cta
+            data-cta-tpl={ctaTpl}
+            target={ctaHref.startsWith('http') ? '_blank' : undefined}
+            rel={ctaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+            data-cursor="BUKA"
+          >
+            <span class="btn__label">{ctaTpl.replace('%s', active)}</span>
+          </a>
+        ) : (
+          <span class="btn btn--ghost btn--md btn--disabled" data-size-cta data-cta-tpl={ctaTpl}>
+            <span class="btn__label">{ctaTpl.replace('%s', active)}</span>
+          </span>
+        )}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .picker {
+    display: grid;
+    gap: var(--s3);
+  }
+
+  .picker__hint {
+    margin-bottom: calc(var(--s1) * -1);
+  }
+
+  .size-pick {
+    margin-bottom: 0;
+  }
+
+  .size-readout__k {
+    font-family: var(--mono);
+    font-size: var(--t-label);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+
+  .size-readout > span {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--s2);
+  }
+
+  .picker__cta {
+    margin-top: var(--s2);
+  }
+
+  .picker__cta .btn {
+    width: 100%;
+  }
+
+  @media (min-width: 640px) {
+    .picker__cta .btn {
+      width: auto;
+    }
+  }
+</style>

@@ -107,12 +107,14 @@ p + p {
 /* Utilitas */
 .wrap {
   width: 100%;
+  max-width: var(--wrap);
   margin-inline: auto;
   padding-inline: var(--pad);
 }
 
-/* Desktop: konten melebar penuh, padding mengikuti lebar viewport agar ada ruang
-   napas di kiri-kanan alih-alih menumpuk di tengah. */
+/* Desktop: kontainer berhenti di 1320px dan terpusat. Garis pemisah section
+   (.sec, .closing, .nav, .foot) tetap dipasang di elemen pembungkus penuh lebar
+   layar, jadi garisnya membentang penuh walau isinya dibatasi kontainer. */
 @media (min-width: 960px) {
   :root {
     --pad: clamp(48px, 6vw, 160px);
@@ -163,6 +165,7 @@ p + p {
   text-transform: uppercase;
   color: var(--paper);
   border-bottom: 1px solid var(--red);
+  transition: color 120ms ease-out;
 }
 
 .inline-link:hover {
@@ -203,5 +206,934 @@ summary:focus-visible {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   SISTEM GERAK & INTERAKSI — Kinetic Brutalist
+   Semua animasi di bawah dimatikan oleh `@media (prefers-reduced-motion: reduce)`
+   di ujung file. Tidak ada blur, tidak ada radius, tidak ada gradient.
+   ========================================================================== */
+
+:root {
+  --ease-brut: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --ease-snap: cubic-bezier(0.85, 0, 0.15, 1);
+  --dur: 520ms;
+}
+
+/* --------------------------------------------------------------------------
+   1. Scroll progress bar — garis merah 2px di puncak viewport
+   -------------------------------------------------------------------------- */
+
+#scroll-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 90;
+  height: 2px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   2. Cursor brutalist — hanya perangkat dengan pointer presisi
+   -------------------------------------------------------------------------- */
+
+.cursor,
+.cursor__box,
+.cursor__dot {
+  display: none;
+}
+
+@media (pointer: fine) {
+  body.has-cursor,
+  body.has-cursor * {
+    cursor: none !important;
+  }
+
+  .cursor {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 200;
+    display: block;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    mix-blend-mode: normal;
+  }
+
+  .cursor__dot {
+    position: absolute;
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    background: var(--red);
+    transition:
+      transform 140ms var(--ease-brut),
+      opacity 140ms linear;
+  }
+
+  .cursor__box {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+    border: 1px solid var(--hairline);
+    background: transparent;
+    transition:
+      width 220ms var(--ease-brut),
+      height 220ms var(--ease-brut),
+      margin 220ms var(--ease-brut),
+      border-color 160ms linear,
+      background-color 160ms linear;
+    will-change: transform;
+  }
+
+  .cursor__label {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0;
+    transform: scale(0.8);
+    transition:
+      opacity 140ms linear,
+      transform 140ms var(--ease-brut);
+    white-space: nowrap;
+  }
+
+  /* Saat di atas elemen ber-`data-cursor`: kotak membesar, label muncul */
+  .cursor.is-active .cursor__box {
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border-color: var(--red);
+    background: var(--red);
+  }
+
+  .cursor.is-active .cursor__label {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .cursor.is-active .cursor__dot {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  .cursor.is-down .cursor__box {
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+  }
+
+  .cursor.is-hidden .cursor__dot,
+  .cursor.is-hidden .cursor__box {
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Scroll reveal — fade + translate + clip-path wipe tajam
+   `--delay` diisi inline untuk stagger.
+   -------------------------------------------------------------------------- */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 620ms var(--ease-brut) var(--delay, 0ms),
+    transform 720ms var(--ease-brut) var(--delay, 0ms),
+    clip-path 840ms var(--ease-snap) var(--delay, 0ms);
+}
+
+[data-reveal='wipe'] {
+  clip-path: inset(0 0 100% 0);
+  transform: none;
+}
+
+[data-reveal='wipe-left'] {
+  clip-path: inset(0 100% 0 0);
+  transform: none;
+}
+
+[data-reveal].is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  clip-path: inset(0 0 0 0);
+}
+
+/* Garis hairline yang melebar dari kiri */
+[data-reveal-line] {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 760ms var(--ease-snap) var(--delay, 0ms);
+}
+
+[data-reveal-line].is-in {
+  transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   4. Kinetic equalizer — "MAXIMUM NOISE"
+   10 batang 2px yang berdenyut ritmis.
+   -------------------------------------------------------------------------- */
+
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+  flex: none;
+}
+
+.eq__bar {
+  display: block;
+  width: 2px;
+  height: 100%;
+  background: var(--red);
+  transform-origin: 50% 100%;
+  animation: eq 1.05s ease-in-out infinite alternate;
+}
+
+.eq--paper .eq__bar {
+  background: var(--paper);
+}
+
+.eq__bar:nth-child(1) { animation-delay: -0.05s; animation-duration: 0.82s; }
+.eq__bar:nth-child(2) { animation-delay: -0.38s; animation-duration: 1.14s; }
+.eq__bar:nth-child(3) { animation-delay: -0.19s; animation-duration: 0.94s; }
+.eq__bar:nth-child(4) { animation-delay: -0.62s; animation-duration: 1.22s; }
+.eq__bar:nth-child(5) { animation-delay: -0.11s; animation-duration: 0.76s; }
+.eq__bar:nth-child(6) { animation-delay: -0.44s; animation-duration: 1.06s; }
+.eq__bar:nth-child(7) { animation-delay: -0.27s; animation-duration: 0.88s; }
+.eq__bar:nth-child(8) { animation-delay: -0.71s; animation-duration: 1.18s; }
+.eq__bar:nth-child(9) { animation-delay: -0.15s; animation-duration: 0.99s; }
+.eq__bar:nth-child(10) { animation-delay: -0.55s; animation-duration: 1.09s; }
+
+@keyframes eq {
+  0% {
+    transform: scaleY(0.18);
+  }
+
+  55% {
+    transform: scaleY(1);
+  }
+
+  100% {
+    transform: scaleY(0.38);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Marquee band
+   -------------------------------------------------------------------------- */
+
+.marquee {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid var(--hairline);
+  background: var(--ink);
+  user-select: none;
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-dur, 34s) linear infinite;
+  will-change: transform;
+}
+
+.marquee:hover .marquee__track,
+.marquee:focus-within .marquee__track {
+  animation-play-state: paused;
+}
+
+.marquee__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s5);
+  padding: 14px var(--s5);
+  font-family: var(--mono);
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--grey);
+  white-space: nowrap;
+}
+
+.marquee__item--strong {
+  color: var(--paper);
+}
+
+.marquee__sep {
+  color: var(--red);
+}
+
+.marquee--big .marquee__item {
+  padding-block: 18px;
+  font-family: var(--display);
+  font-size: clamp(22px, 3.4vw, 38px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+  color: var(--paper);
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Preloader curtain
+   -------------------------------------------------------------------------- */
+
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  transform: translate3d(0, 0, 0);
+  transition: transform 620ms var(--ease-snap);
+  overflow: hidden;
+}
+
+#preloader.is-done {
+  transform: translate3d(0, -100%, 0);
+  pointer-events: none;
+}
+
+.pre__inner {
+  width: min(560px, 82vw);
+  display: grid;
+  gap: var(--s5);
+  justify-items: stretch;
+}
+
+.pre__mark {
+  font-family: var(--display);
+  font-size: clamp(56px, 14vw, 132px);
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.pre__mark span {
+  color: var(--red);
+}
+
+.pre__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+
+.pre__count {
+  font-family: var(--mono);
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--grey);
+  font-variant-numeric: tabular-nums;
+}
+
+.pre__track {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  background: var(--hairline);
+  overflow: hidden;
+}
+
+.pre__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 90ms linear;
+}
+
+/* Saat load selesai, garis merah bergerak penuh lalu tirai terangkat */
+html.is-loaded #preloader .pre__fill {
+  transform: scaleX(1);
+  transition: transform 340ms var(--ease-brut);
+}
+
+/* --------------------------------------------------------------------------
+   7. Tombol — directional wipe fill + micro-shift
+   -------------------------------------------------------------------------- */
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 180ms var(--ease-brut),
+    border-color 180ms var(--ease-brut),
+    background-color 180ms var(--ease-brut),
+    transform 180ms var(--ease-brut);
+}
+
+.btn > * {
+  position: relative;
+  z-index: 2;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--paper);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 380ms var(--ease-snap);
+}
+
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: scaleX(1);
+}
+
+/* Primary: tinta hitam menggantikan merah saat hover */
+.btn--primary::before {
+  background: var(--ink);
+}
+
+.btn--primary:hover,
+.btn--primary:focus-visible {
+  color: var(--paper);
+  background: var(--red-dark);
+}
+
+.btn--primary:hover {
+  transform: translate(-1px, -1px);
+}
+
+.btn--primary:active {
+  transform: translate(0, 0);
+}
+
+/* Ghost: kertas putih mengisi dari kiri, teks jadi tinta */
+.btn--ghost::before {
+  background: var(--paper);
+}
+
+.btn--ghost:hover,
+.btn--ghost:focus-visible {
+  color: var(--ink);
+  border-color: var(--paper);
+  transform: translate(-1px, -1px);
+}
+
+.btn--ghost:active {
+  transform: translate(0, 0);
+}
+
+.btn--ghost-dark::before {
+  background: var(--ink);
+}
+
+.btn--ghost-dark:hover,
+.btn--ghost-dark:focus-visible {
+  color: var(--paper);
+  border-color: var(--ink);
+  transform: translate(-1px, -1px);
+}
+
+.btn--disabled::before {
+  content: none;
+}
+
+/* --------------------------------------------------------------------------
+   8. Drawer menu mobile
+   -------------------------------------------------------------------------- */
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--ink);
+  border-bottom: 1px solid var(--hairline);
+  padding: calc(var(--nav-h) + 24px) var(--pad) var(--s7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  transform: translate3d(0, -100%, 0);
+  transition: transform 460ms var(--ease-snap);
+  visibility: hidden;
+  overflow-y: auto;
+}
+
+.drawer.is-open {
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+}
+
+.drawer__link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-block: var(--s4);
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--display);
+  font-size: clamp(30px, 10vw, 48px);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--paper);
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 340ms var(--ease-brut),
+    transform 420ms var(--ease-brut),
+    color 140ms linear;
+}
+
+.drawer.is-open .drawer__link {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: calc(90ms + var(--i, 0) * 70ms);
+}
+
+.drawer__link:hover,
+.drawer__link:focus-visible {
+  color: var(--red);
+}
+
+.drawer__n {
+  font-family: var(--mono);
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--grey);
+}
+
+.drawer__foot {
+  margin-top: auto;
+  padding-top: var(--s6);
+  display: grid;
+  gap: var(--s3);
+}
+
+/* --------------------------------------------------------------------------
+   9. Lightbox / photo inspector
+   -------------------------------------------------------------------------- */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--ink);
+  border: 1px solid var(--hairline);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 240ms linear,
+    visibility 240ms linear;
+}
+
+.lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s4) var(--s5);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.lightbox__stage {
+  display: grid;
+  place-items: center;
+  padding: var(--s4);
+  min-height: 0;
+  overflow: auto;
+}
+
+.lightbox__img {
+  display: block;
+  max-width: min(1200px, 100%);
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid var(--hairline);
+}
+
+.lightbox__img.is-swap {
+  animation: lb-wipe 420ms var(--ease-snap) both;
+}
+
+@keyframes lb-wipe {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(12px, 0, 0);
+  }
+
+  100% {
+    clip-path: inset(0 0 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.lightbox__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s4) var(--s5);
+  border-top: 1px solid var(--hairline);
+  flex-wrap: wrap;
+}
+
+.lightbox__actions {
+  display: flex;
+  gap: var(--s2);
+}
+
+.lb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  font-family: var(--mono);
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper);
+  cursor: pointer;
+  transition:
+    background-color 140ms linear,
+    color 140ms linear,
+    border-color 140ms linear;
+}
+
+.lb-btn:hover,
+.lb-btn:focus-visible {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+}
+
+.lb-btn:disabled {
+  color: var(--grey);
+  border-color: var(--hairline);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+body.lb-open {
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   10. Accordion FAQ — grid-template-rows 0fr -> 1fr
+   -------------------------------------------------------------------------- */
+
+.acc {
+  border-top: 1px solid var(--hairline);
+}
+
+.acc__item {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.acc__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s4);
+  width: 100%;
+  padding: var(--s5) 0;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--paper);
+  transition: color 140ms linear;
+}
+
+.acc__head:hover {
+  color: var(--red);
+}
+
+.acc__n {
+  font-family: var(--mono);
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--grey);
+}
+
+.acc__q {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: var(--t-h3);
+  line-height: 1.3;
+}
+
+.acc__icon {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  align-self: center;
+  transition: transform 320ms var(--ease-brut);
+}
+
+.acc__icon::before,
+.acc__icon::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: translateY(-50%);
+}
+
+.acc__icon::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+
+.acc__head[aria-expanded='true'] .acc__icon {
+  transform: rotate(45deg);
+}
+
+.acc__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 360ms var(--ease-brut);
+}
+
+.acc__panel.is-open {
+  grid-template-rows: 1fr;
+}
+
+.acc__panel > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.acc__a {
+  color: var(--grey);
+  font-size: 15px;
+  max-width: 62ch;
+  padding-block: 0 var(--s5);
+  padding-inline-start: 0;
+}
+
+@media (min-width: 640px) {
+  .acc__head {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. Size selector — chip S/M/L/XL/XXL
+   -------------------------------------------------------------------------- */
+
+.size-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s5);
+}
+
+.size-pick__btn {
+  min-width: 56px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-brut),
+    color 160ms var(--ease-brut),
+    border-color 160ms var(--ease-brut);
+}
+
+.size-pick__btn:hover {
+  border-color: var(--paper);
+}
+
+.size-pick__btn[aria-pressed='true'] {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+}
+
+.size-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s3) var(--s5);
+  padding: var(--s3) 0 var(--s3) var(--s4);
+  border-left: 2px solid var(--red);
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--paper);
+}
+
+.size-readout__val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.size-readout__x {
+  color: var(--grey);
+}
+
+/* Baris tabel yang aktif */
+.size tr.is-active {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.size tr.is-active th,
+.size tr.is-active td {
+  color: var(--paper);
+}
+
+.size th.is-active,
+.size tr.is-active th:first-child {
+  box-shadow: inset 2px 0 0 var(--red);
+}
+
+/* --------------------------------------------------------------------------
+   12. Utility gerak lain
+   -------------------------------------------------------------------------- */
+
+/* Hover zoom halus pada foto */
+.zoom {
+  overflow: hidden;
+}
+
+.zoom img {
+  transition: transform 700ms var(--ease-brut);
+  will-change: transform;
+}
+
+.zoom:hover img,
+.zoom:focus-within img {
+  transform: scale(1.045);
+}
+
+/* Hitungan angka besar yang masuk */
+.count-in {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 420ms var(--ease-brut),
+    transform 520ms var(--ease-brut);
+}
+
+.is-in .count-in,
+.count-in.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   13. Reduced motion — semua dekorasi gerak jatuh
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .eq__bar {
+    animation: none !important;
+    transform: scaleY(0.6);
+  }
+
+  [data-reveal],
+  [data-reveal-line] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  .drawer,
+  .drawer__link,
+  .lightbox {
+    transition: none !important;
+  }
+
+  .drawer__link {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .btn:hover,
+  .btn:focus-visible {
+    transform: none !important;
+  }
+
+  .zoom:hover img,
+  .zoom:focus-within img {
+    transform: none !important;
+  }
+
+  #preloader {
+    display: none !important;
+  }
+
+  .cursor {
+    display: none !important;
+  }
+
+  body.has-cursor,
+  body.has-cursor * {
+    cursor: auto !important;
   }
 }

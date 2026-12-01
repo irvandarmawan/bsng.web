@@ -5,7 +5,9 @@ import Button from '../../components/Button.astro';
 import Section from '../../components/Section.astro';
 import SpecList from '../../components/SpecList.astro';
 import SizeTable from '../../components/SizeTable.astro';
+import SizePicker from '../../components/SizePicker.astro';
 import PhotoSlot from '../../components/PhotoSlot.astro';
+import EqBars from '../../components/EqBars.astro';
 import { SITE, hasShopee, contactLink } from '../../config/site';
 
 import { base } from '../../config/base';
@@ -22,20 +24,48 @@ const specs = [
 
 const faq = [
   {
+    n: '01',
     q: 'Apakah ready stock?',
     a: 'Tidak. Semua dicetak setelah pesanan masuk.',
   },
   {
+    n: '02',
     q: 'Berapa lama sampai?',
     a: '1–2 hari kerja untuk produksi, ditambah waktu kirim sesuai layanan di Shopee.',
   },
   {
+    n: '03',
     q: 'Bisa tukar ukuran?',
     a: 'Bisa, selama mengikuti kebijakan pengembalian Shopee dan kondisi kaos masih baru.',
   },
   {
+    n: '04',
     q: 'Apakah mengecil setelah dicuci?',
     a: 'Combed 24s–30s menyusut minimal bila dicuci air dingin dan tidak dikeringkan dengan mesin panas.',
+  },
+];
+
+// Inspector foto: tiga foto produk + chart ukuran.
+const photos = [
+  {
+    src: `${base}images/bsng-produk-depan.jpg`,
+    alt: 'Kaos The Core Anthem tampak depan, Jet Black, logo BSNG. besar di dada',
+    caption: '01 / TAMPAK DEPAN',
+  },
+  {
+    src: `${base}images/bsng-produk-belakang.jpg`,
+    alt: 'Kaos The Core Anthem tampak belakang, tulisan MAXIMUM NOISE. di bawah kerah',
+    caption: '02 / TAMPAK BELAKANG',
+  },
+  {
+    src: `${base}images/bsng-detail-sablon.jpg`,
+    alt: 'Detail tekstur sablon DTF doff pada logo BSNG.',
+    caption: '03 / DETAIL SABLON',
+  },
+  {
+    src: `${base}images/bsng-chart-ukuran.jpg`,
+    alt: 'Panduan ukuran S–XXL, lebar dada dan panjang badan kaos jadi',
+    caption: '04 / PANDUAN UKURAN',
   },
 ];
 ---
@@ -44,97 +74,180 @@ const faq = [
   title="The Core Anthem — Spesifikasi & Ukuran | BSNG."
   description="Bahan, sablon, tabel ukuran S–XXL, dan perawatan The Core Anthem. Combed 24s–30s, regular fit, Jet Black. Rp159.000."
 >
-  <section class="head">
-    <div class="wrap">
-      <p class="label">Chapter {SITE.chapter}</p>
-      <h1 class="head__title">{SITE.product}</h1>
-      <p class="lead head__lead">
-        Kaos katun combed 24s–30s, regular fit, Jet Black. Logo BSNG. di dada, MAXIMUM NOISE. di
-        punggung. {SITE.priceLabel}.
-      </p>
-      <div class="head__actions">
+  <section class="look">
+    <div class="wrap look__grid">
+      <div class="look__gallery" data-stagger="140">
         {
-          hasShopee ? (
-            <Button href={SITE.shopeeProductUrl} variant="primary" external>
-              Beli di Shopee
-            </Button>
-          ) : (
-            <Button variant="ghost">Segera dibuka.</Button>
-          )
+          photos.slice(0, 3).map((photo, i) => (
+            <div class="look__shot" data-reveal="wipe">
+              <button
+                type="button"
+                class="shot"
+                data-lightbox
+                data-src={photo.src}
+                data-alt={photo.alt}
+                data-caption={photo.caption}
+                aria-label={`Perbesar foto: ${photo.caption.toLowerCase()}`}
+                data-cursor="LIHAT"
+              >
+                <span class="zoom shot__zoom">
+                  <PhotoSlot
+                    ratio={i === 2 ? '1/1' : '4/5'}
+                    src={photo.src}
+                    alt={photo.alt}
+                    caption={photo.caption}
+                    showCaption
+                    eager={i === 0}
+                  />
+                </span>
+                <span class="shot__badge label" aria-hidden="true">PERBESAR</span>
+              </button>
+            </div>
+          ))
         }
+      </div>
+
+      <div class="look__panel">
+        <p class="label" data-reveal>
+          Chapter {SITE.chapter}
+          <EqBars height={10} class="head__eq" />
+        </p>
+        <h1 class="head__title" data-reveal="wipe" style="--delay:60ms">{SITE.product}</h1>
+        <p class="lead head__lead" data-reveal style="--delay:120ms">
+          Kaos katun combed 24s–30s, regular fit, Jet Black. Logo BSNG. di dada, MAXIMUM NOISE. di
+          punggung. {SITE.priceLabel}.
+        </p>
+
+        <div class="head__pick" data-reveal style="--delay:160ms">
+          <SizePicker
+            active="M"
+            ctaTpl="Tanya ukuran %s di DM Instagram"
+            ctaHref={contactLink}
+          />
+        </div>
+
+        <div class="head__actions" data-reveal style="--delay:200ms">
+          {
+            hasShopee ? (
+              <Button href={SITE.shopeeProductUrl} variant="primary" external cursor="BUKA">
+                Beli di Shopee
+              </Button>
+            ) : (
+              <Button variant="ghost">Segera dibuka.</Button>
+            )
+          }
+        </div>
+        <div class="head__spec" data-stagger="55">
+          <SpecList items={specs} reveal />
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="media">
-    <div class="wrap media__grid">
-      <PhotoSlot ratio="4/5" src={base + "images/bsng-produk-depan.jpg"} alt="Kaos The Core Anthem tampak depan, Jet Black, logo BSNG. besar di dada" caption="FOTO PRODUK DEPAN" />
-      <PhotoSlot ratio="4/5" src={base + "images/bsng-produk-belakang.jpg"} alt="Kaos The Core Anthem tampak belakang, tulisan MAXIMUM NOISE. di bawah kerah" caption="FOTO PRODUK BELAKANG" />
-      <PhotoSlot ratio="1/1" src={base + "images/bsng-detail-sablon.jpg"} alt="Detail tekstur sablon DTF doff pada logo BSNG." caption="DETAIL SABLON" />
+  <Section index="01" label="Ukuran" id="ukuran">
+    <div class="split">
+      <div class="split__col">
+        <h2 data-reveal>Diukur dari kaos jadi.</h2>
+        <p class="mt" data-reveal style="--delay:60ms">
+          Toleransi jahit 1–2 cm. Ukuran diukur dari kaos jadi, bukan dari pola.
+        </p>
+        <div class="mt-lg" data-reveal style="--delay:100ms">
+          <SizeTable active="M" />
+        </div>
+      </div>
+      <div class="split__col">
+        <button
+          type="button"
+          class="shot"
+          data-lightbox
+          data-src={photos[3].src}
+          data-alt={photos[3].alt}
+          data-caption={photos[3].caption}
+          aria-label="Perbesar panduan ukuran"
+          data-cursor="LIHAT"
+        >
+          <span class="zoom shot__zoom">
+            <PhotoSlot
+              ratio="16/9"
+              src={photos[3].src}
+              alt={photos[3].alt}
+              caption="PANDUAN UKURAN"
+              showCaption
+            />
+          </span>
+          <span class="shot__badge label" aria-hidden="true">PERBESAR</span>
+        </button>
+      </div>
     </div>
-  </section>
-
-  <Section index="01" label="Spesifikasi" id="spesifikasi">
-    <h2>Yang bisa diukur.</h2>
-    <div class="spec-wrap">
-      <SpecList items={specs} />
-    </div>
-  </Section>
-
-  <Section index="02" label="Ukuran" id="ukuran">
-    <h2>Diukur dari kaos jadi.</h2>
-    <p class="mt">Toleransi jahit 1–2 cm. Ukuran diukur dari kaos jadi, bukan dari pola.</p>
-    <div class="mt-lg">
-      <SizeTable />
-    </div>
-    <PhotoSlot ratio="16/9" src={base + "images/bsng-chart-ukuran.jpg"} alt="Panduan ukuran S–XXL, lebar dada dan panjang badan kaos jadi" caption="PANDUAN UKURAN" />
-    <p class="mt note">
+    <p class="mt note" data-reveal>
       Kalau ragu di antara dua ukuran, ambil yang lebih besar — potongan ini lurus, bukan slim.
     </p>
   </Section>
 
-  <Section index="03" label="Perawatan" id="perawatan">
-    <h2>Perawatan.</h2>
-    <p class="mt">
-      Cuci air dingin, balik bagian dalam ke luar. Jangan pakai pemutih. Setrika dari sisi dalam,
-      hindari menekan langsung area sablon.
-    </p>
-    <p>
-      Sablon DTF tahan lama kalau tidak digosok panas dan tidak dikeringkan dengan mesin bersuhu
-      tinggi.
-    </p>
+  <Section index="02" label="Perawatan & pengiriman" id="perawatan">
+    <div class="pair">
+      <div class="pair__col" data-reveal>
+        <h2>Perawatan.</h2>
+        <p class="mt">
+          Cuci air dingin, balik bagian dalam ke luar. Jangan pakai pemutih. Setrika dari sisi dalam,
+          hindari menekan langsung area sablon.
+        </p>
+        <p>
+          Sablon DTF tahan lama kalau tidak digosok panas dan tidak dikeringkan dengan mesin bersuhu
+          tinggi.
+        </p>
+      </div>
+
+      <div class="pair__col" data-reveal style="--delay:90ms">
+        <h2>Pengiriman.</h2>
+        <p class="mt">
+          Dikirim dari Indonesia. Produksi 1–2 hari kerja, lalu pengiriman sesuai layanan yang dipilih
+          di Shopee.
+        </p>
+        <p>
+          Penukaran ukuran mengikuti kebijakan pengembalian Shopee. Label belum dilepas, kaos belum
+          dicuci.
+        </p>
+      </div>
+    </div>
   </Section>
 
-  <Section index="04" label="Pengiriman" id="pengiriman">
-    <h2>Pengiriman.</h2>
-    <p class="mt">
-      Dikirim dari Indonesia. Produksi 1–2 hari kerja, lalu pengiriman sesuai layanan yang dipilih
-      di Shopee.
-    </p>
-    <p>
-      Penukaran ukuran mengikuti kebijakan pengembalian Shopee. Label belum dilepas, kaos belum
-      dicuci.
-    </p>
-  </Section>
-
-  <Section index="05" label="Pertanyaan" id="tanya">
-    <h2>Pertanyaan singkat.</h2>
-    <div class="faq">
+  <Section index="03" label="Pertanyaan" id="tanya">
+    <h2 data-reveal>Pertanyaan singkat.</h2>
+    <div class="faq acc" data-acc data-stagger="70">
       {
-        faq.map((item) => (
-          <div class="faq__item">
-            <h3 class="faq__q">{item.q}</h3>
-            <p class="faq__a">{item.a}</p>
+        faq.map((item, i) => (
+          <div class="acc__item" data-reveal>
+            <button
+              type="button"
+              class="acc__head"
+              data-acc-head
+              aria-expanded="false"
+              aria-controls={`faq-panel-${i}`}
+              id={`faq-head-${i}`}
+            >
+              <span class="acc__n" aria-hidden="true">
+                {item.n}
+              </span>
+              <span class="acc__q">{item.q}</span>
+              <span class="acc__icon" aria-hidden="true"></span>
+            </button>
+            <div
+              class="acc__panel"
+              id={`faq-panel-${i}`}
+              role="region"
+              aria-labelledby={`faq-head-${i}`}
+            >
+              <div>
+                <p class="acc__a">{item.a}</p>
+              </div>
+            </div>
           </div>
         ))
       }
     </div>
-    <div class="mt-lg">
-      <Button
-        href={contactLink}
-        variant="ghost"
-        external
-      >
+    <div class="mt-lg" data-reveal>
+      <Button href={contactLink} variant="ghost" external cursor="BUKA">
         Tanya ukuran di DM Instagram
       </Button>
     </div>
@@ -142,18 +255,122 @@ const faq = [
 
   <section class="closing">
     <div class="wrap">
-      <Wordmark variant="mono-white" height={40} />
-      <p class="mt">Chapter {SITE.chapter} · {SITE.product} · {SITE.priceLabel}</p>
-      <p class="mt">
-        <a class="inline-link" href={`${base}`}>Kembali ke Chapter 01</a>
+      <div data-reveal>
+        <Wordmark variant="mono-white" height={40} />
+      </div>
+      <p class="mt" data-reveal style="--delay:60ms">
+        Chapter {SITE.chapter} · {SITE.product} · {SITE.priceLabel}
+      </p>
+      <p class="mt" data-reveal style="--delay:100ms">
+        <a class="inline-link" href={`${base}`} data-cursor="LIHAT">Kembali ke Chapter 01</a>
       </p>
     </div>
   </section>
+
+  {/* Inspector foto layar penuh */}
+  <div
+    class="lightbox"
+    id="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Inspeksi foto produk"
+    aria-hidden="true"
+  >
+    <div class="lightbox__bar">
+      <p class="label">Inspeksi foto · <span data-lb-index>01 / 04</span></p>
+      <button class="lb-btn" type="button" data-lb-close aria-label="Tutup inspeksi foto (ESC)">
+        Tutup <span aria-hidden="true">ESC</span>
+      </button>
+    </div>
+
+    <div class="lightbox__stage">
+      <img class="lightbox__img" data-lb-img src={photos[0].src} alt={photos[0].alt} width="960" height="1200" decoding="async" />
+    </div>
+
+    <div class="lightbox__foot">
+      <p class="label" data-lb-caption>{photos[0].caption}</p>
+      <div class="lightbox__actions">
+        <button class="lb-btn" type="button" data-lb-prev aria-label="Foto sebelumnya">
+          <span aria-hidden="true">←</span> Prev
+        </button>
+        <button class="lb-btn" type="button" data-lb-next aria-label="Foto berikutnya">
+          Next <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
 </Base>
 
 <style>
-  .head {
-    padding-block: clamp(48px, 7vw, 88px) var(--s7);
+  .look {
+    padding-block: clamp(32px, 5vw, 64px) var(--s7);
+  }
+
+  .look__grid {
+    display: grid;
+    gap: var(--s7);
+    align-items: start;
+  }
+
+  .look__gallery {
+    display: grid;
+    gap: var(--s5);
+    min-width: 0;
+  }
+
+  .look__shot {
+    min-width: 0;
+  }
+
+  .look__panel {
+    min-width: 0;
+  }
+
+  /* Tombol pembungkus foto: reset total, hanya perilaku klik */
+  .shot {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .shot__zoom {
+    display: block;
+  }
+
+  .shot__badge {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    padding: 8px 12px;
+    background: var(--ink);
+    border-inline-start: 1px solid var(--hairline);
+    border-block-end: 1px solid var(--hairline);
+    color: var(--grey);
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+    transition:
+      opacity 200ms linear,
+      transform 240ms var(--ease-brut),
+      color 160ms linear;
+    pointer-events: none;
+  }
+
+  .shot:hover .shot__badge,
+  .shot:focus-visible .shot__badge {
+    opacity: 1;
+    transform: none;
+    color: var(--paper);
+  }
+
+  .head__eq {
+    margin-inline-start: var(--s2);
+    vertical-align: middle;
   }
 
   .head__title {
@@ -166,30 +383,18 @@ const faq = [
     margin-top: var(--s5);
   }
 
+  .head__pick {
+    margin-top: var(--s6);
+  }
+
   .head__actions {
     display: flex;
     gap: var(--s3);
+    margin-top: var(--s5);
+  }
+
+  .head__spec {
     margin-top: var(--s6);
-  }
-
-  .media {
-    padding-bottom: var(--s7);
-  }
-
-  .media__grid {
-    display: grid;
-    gap: var(--s4);
-    grid-template-columns: 1fr;
-  }
-
-  /* Detail sablon 1:1 mengisi satu kolom; di layar kecil tetap penuh. */
-  .media__grid > :last-child {
-    grid-column: 1 / -1;
-  }
-
-  .spec-wrap {
-    margin-top: var(--s6);
-    max-width: 900px;
   }
 
   .mt {
@@ -205,26 +410,20 @@ const faq = [
     font-size: 15px;
   }
 
+  .split,
+  .pair {
+    display: grid;
+    gap: var(--s6);
+    align-items: start;
+  }
+
+  .split__col,
+  .pair__col {
+    min-width: 0;
+  }
+
   .faq {
     margin: var(--s6) 0 0;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .faq__item {
-    padding-block: var(--s5);
-    border-bottom: 1px solid var(--hairline);
-    display: grid;
-    gap: var(--s2);
-  }
-
-  .faq__q {
-    font-weight: 700;
-  }
-
-  .faq__a {
-    color: var(--grey);
-    max-width: 62ch;
-    font-size: 15px;
   }
 
   .closing {
@@ -233,21 +432,38 @@ const faq = [
   }
 
   @media (min-width: 640px) {
-    .media__grid {
-      grid-template-columns: 1fr 1fr;
-      align-items: start;
-    }
-
-    .media__grid > :last-child {
-      grid-column: auto;
+    .look__gallery {
+      gap: var(--s6);
     }
   }
 
   @media (min-width: 960px) {
-    .faq__item {
-      grid-template-columns: 1fr 1.2fr;
-      gap: var(--s6);
-      align-items: baseline;
+    /* Lookbook: galeri vertikal di kiri, panel info menempel di kanan saat scroll */
+    .look__grid {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: var(--s8);
+    }
+
+    .look__panel {
+      position: sticky;
+      top: calc(var(--nav-h) + 32px);
+      align-self: start;
+    }
+
+    .split {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: var(--s8);
+    }
+
+    .pair {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s8);
+    }
+
+    /* Sub-blok sejajar: garis vertikal tipis pemisah, isi diberi jarak napas */
+    .pair__col + .pair__col {
+      box-shadow: inset 1px 0 0 var(--hairline);
+      padding-left: var(--s8);
     }
   }
 </style>

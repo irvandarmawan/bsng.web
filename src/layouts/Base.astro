@@ -9,9 +9,11 @@ interface Props {
   image?: string;
   jsonLd?: Record<string, unknown>;
   noindex?: boolean;
+  /** Tampilkan tirai preloader BSNG. (sekali per sesi lewat sessionStorage). */
+  preloader?: boolean;
 }
 
-const { title, description, image, jsonLd, noindex } = Astro.props;
+const { title, description, image, jsonLd, noindex, preloader = false } = Astro.props;
 import { base } from '../config/base';
 const origin = Astro.site ?? new URL('https://bsng.pediaversal.my.id');
 const canonical = new URL(Astro.url.pathname, origin).href;
@@ -38,6 +40,12 @@ const ogImage = image ?? new URL(`${base}og.jpg`, origin).href;
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
+    <link rel="apple-touch-icon" href={`${base}icons/apple-touch-icon.png`} />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="BSNG." />
     <link
       rel="preload"
       href={`${base}fonts/Anton-400.woff2`}
@@ -49,14 +57,66 @@ const ogImage = image ?? new URL(`${base}og.jpg`, origin).href;
     {jsonLd && (
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     )}
+
+    {
+      preloader && (
+        <script is:inline>
+          // Tirai hanya sekali per sesi. Kalau sudah tampil, tandai <html> agar
+          // preloader tidak dirender sama sekali (tidak ada kilatan).
+          try {
+            if (sessionStorage.getItem('bsng-preloader') === '1') {
+              document.documentElement.classList.add('pre-skip');
+            }
+          } catch (error) {
+            document.documentElement.classList.add('pre-skip');
+          }
+        </script>
+      )
+    }
   </head>
   <body>
+    <div id="scroll-progress" aria-hidden="true"></div>
+
+    {
+      preloader && (
+        <div id="preloader" role="presentation" aria-hidden="true">
+          <div class="pre__inner">
+            <p class="pre__mark">
+              BSNG<span>.</span>
+            </p>
+            <div class="pre__track">
+              <span class="pre__fill"></span>
+            </div>
+            <div class="pre__row">
+              <span class="pre__count" data-pre-count>000</span>
+              <span class="pre__count">MAXIMUM NOISE</span>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
     <a class="skip" href="#main">Lewati ke konten</a>
     <Nav />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />
+
+    <script>
+      import { boot } from '../scripts/interactions';
+
+      boot();
+
+      // Tandai sesi: tirai tidak diulang pada navigasi berikutnya.
+      if (document.getElementById('preloader')) {
+        try {
+          sessionStorage.setItem('bsng-preloader', '1');
+        } catch (error) {
+          /* mode privat: abaikan */
+        }
+      }
+    </script>
   </body>
 </html>
 
@@ -81,5 +141,10 @@ const ogImage = image ?? new URL(`${base}og.jpg`, origin).href;
     transform: translateY(0);
     outline: 2px solid var(--paper);
     outline-offset: 2px;
+  }
+
+  /* Preloader: pengunjung yang sudah melihatnya di sesi ini langsung dilewati */
+  :global(html.pre-skip) #preloader {
+    display: none;
   }
 </style>

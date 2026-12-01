@@ -1,0 +1,42 @@
+---
+// Pita teks kinetic (marquee). Berhenti saat hover/fokus.
+// Dua grup identik supaya loop mulus: trek bergeser -50%.
+interface Props {
+  items: string[];
+  /** Detik per putaran penuh. */
+  duration?: number;
+  /** `big` memakai Anton display; default mono label. */
+  size?: 'label' | 'big';
+  /** Setiap item ke-N dicetak putih tebal; 0 = semua abu. */
+  strongEvery?: number;
+  class?: string;
+}
+
+const { items, duration = 34, size = 'label', strongEvery = 0, class: cls = '' } = Astro.props;
+const groups = [0, 1];
+---
+
+<div class:list={['marquee', size === 'big' && 'marquee--big', cls]} aria-hidden="true">
+  <div class="marquee__track" style={`--marquee-dur:${duration}s`}>
+    {
+      groups.map(() => (
+        <div class="marquee__group">
+          {items.map((item, i) => (
+            <span
+              class:list={[
+                'marquee__item',
+                strongEvery > 0 && i % strongEvery === 0 && 'marquee__item--strong',
+              ]}
+            >
+              <span class="marquee__text">{item}</span>
+              <span class="marquee__sep">//</span>
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+{/* Teks pita tetap terbaca mesin pencari & pembaca layar */}
+<p class="visually-hidden">{items.join(' // ')}</p>

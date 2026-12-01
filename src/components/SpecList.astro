@@ -6,15 +6,17 @@ interface Item {
 
 interface Props {
   items: Item[];
+  /** Aktifkan stagger reveal per baris saat masuk viewport. */
+  reveal?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, reveal = false } = Astro.props;
 ---
 
-<dl class="spec">
+<dl class="spec" data-stagger="60">
   {
     items.map((item) => (
-      <div class="spec__row">
+      <div class="spec__row" data-reveal={reveal ? 'true' : undefined}>
         <dt class="label">{item.label}</dt>
         <dd>{item.value}</dd>
       </div>
@@ -34,6 +36,18 @@ const { items } = Astro.props;
     gap: var(--s1);
     padding-block: var(--s4);
     border-bottom: 1px solid var(--hairline);
+    transition: padding-inline-start 220ms var(--ease-brut);
+  }
+
+  @media (pointer: fine) {
+    .spec__row:hover {
+      padding-inline-start: var(--s3);
+      box-shadow: inset 2px 0 0 var(--red);
+    }
+
+    .spec__row:hover dd {
+      color: var(--paper);
+    }
   }
 
   dt {
@@ -44,6 +58,7 @@ const { items } = Astro.props;
     margin: 0;
     font-size: 15px;
     overflow-wrap: anywhere;
+    transition: color 180ms ease-out;
   }
 
   @media (min-width: 640px) {

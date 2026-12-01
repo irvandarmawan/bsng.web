@@ -24,6 +24,17 @@
 /og.jpg
   Cache-Control: public, max-age=604800
 
+/icons/*
+  Cache-Control: public, max-age=604800
+
+# PWA: service worker wajib selalu segar agar update tidak tertahan cache
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=86400
+
 # Dashboard internal: jangan masuk indeks meski tautannya bocor
 /dashboard/*
   X-Robots-Tag: noindex, nofollow

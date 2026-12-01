@@ -6,9 +6,20 @@ interface Props {
   caption?: string;
   src?: string;
   alt?: string;
+  /** Foto di atas lipatan: muat segera dengan prioritas tinggi. */
+  eager?: boolean;
+  /** Tampilkan `caption` sebagai figcaption mono di bawah gambar. */
+  showCaption?: boolean;
 }
 
-const { ratio = '4/5', caption = 'FOTO PRODUK', src, alt } = Astro.props;
+const {
+  ratio = '4/5',
+  caption = 'FOTO PRODUK',
+  src,
+  alt,
+  eager = false,
+  showCaption = false,
+} = Astro.props;
 
 // Intrinsic size per rasio → cukup untuk mencegah layout shift (CLS).
 const DIMS = {
@@ -26,9 +37,13 @@ const dim = DIMS[ratio];
       alt={alt ?? ''}
       width={dim.width}
       height={dim.height}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : undefined}
       decoding="async"
     />
+    {showCaption && caption && (
+      <figcaption class="slot__figcaption label">{caption}</figcaption>
+    )}
   </figure>
 ) : (
   <figure class="slot slot--empty" style={`--slot-ratio:${ratio}`}>
@@ -38,7 +53,6 @@ const dim = DIMS[ratio];
 
 <style>
   .slot {
-    aspect-ratio: var(--slot-ratio);
     display: block;
     margin: 0;
     width: 100%;
@@ -46,19 +60,33 @@ const dim = DIMS[ratio];
     align-self: start;
     min-width: 0;
     background: var(--ink);
+    border: 1px solid var(--hairline);
   }
 
-  /* Hanya slot kosong yang bertanda dashed. Foto asli tanpa bingkai. */
+  /* Foto mengisi area berasio; figcaption mengambil tinggi alaminya di bawah. */
+  .slot img {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--slot-ratio);
+    object-fit: cover;
+  }
+
+  /* Tanpa caption, gambar saja yang menentukan tinggi slot. */
+  .slot:not(:has(.slot__figcaption)) img {
+    height: 100%;
+  }
+
+  /* Hanya slot kosong yang bertanda dashed. */
   .slot--empty {
-    border: 1px dashed var(--hairline);
+    aspect-ratio: var(--slot-ratio);
+    border-style: dashed;
     display: grid;
     place-items: center;
   }
 
-  .slot img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .slot__figcaption {
+    padding: var(--s3) var(--s4);
+    border-top: 1px solid var(--hairline);
   }
 
   .slot__cap {

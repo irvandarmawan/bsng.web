@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import Marquee from '../components/Marquee.astro';
+import EqBars from '../components/EqBars.astro';
 import { SITE } from '../config/site';
 
 import { base } from '../config/base';
@@ -10,6 +12,8 @@ const blocks = [
   'Kami tidak menjual pakaian. Kami menyediakan seragam untuk orang yang memilih berpikir sebelum bicara, dan tetap bicara setelahnya.',
   'Satu produk. Satu warna. Satu pesan. Sisanya kebisingan.',
 ];
+
+const band = ['SATU PRODUK', 'SATU WARNA', 'SATU PESAN', 'MAXIMUM NOISE'];
 ---
 
 <Base
@@ -18,17 +22,36 @@ const blocks = [
 >
   <article class="manifesto">
     <div class="wrap">
-      <p class="label">Manifesto</p>
-      <h1 class="manifesto__title">Bising bukan soal volume.</h1>
+      <p class="label manifesto__eyebrow" data-reveal>
+        Manifesto
+        <EqBars height={10} class="manifesto__eq" />
+      </p>
+      <h1 class="manifesto__title" data-reveal="wipe">Bising bukan soal volume.</h1>
+    </div>
 
-      <div class="blocks">
-        {blocks.map((text) => <p class="block">{text}</p>)}
+    <div class="manifesto__band">
+      <Marquee items={band} duration={28} strongEvery={4} />
+    </div>
+
+    <div class="wrap">
+      <div class="blocks" data-stagger="120">
+        {
+          blocks.map((text, i) => (
+            <p class="block" data-reveal>
+              <span class="block__n label" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span class="block__text">{text}</span>
+              <span class="block__rail" aria-hidden="true"></span>
+            </p>
+          ))
+        }
       </div>
 
-      <p class="signature">{SITE.tagline}</p>
+      <p class="signature" data-reveal="wipe-left" style="--delay:80ms">{SITE.tagline}</p>
 
-      <p class="back">
-        <a class="inline-link" href={`${base}`}>Lihat Chapter 01 →</a>
+      <p class="back" data-reveal>
+        <a class="inline-link" href={`${base}`} data-cursor="LIHAT">Lihat Chapter 01 →</a>
       </p>
     </div>
   </article>
@@ -39,23 +62,65 @@ const blocks = [
     padding-block: clamp(48px, 7vw, 88px) var(--section-y);
   }
 
+  .manifesto__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+
+  .manifesto__eq {
+    margin-inline-start: var(--s1);
+  }
+
   .manifesto__title {
     margin-top: var(--s5);
     max-width: 18ch;
     text-wrap: balance;
   }
 
+  /* Pita selebar layar: keluar dari kontainer, margin vertikal tetap */
+  .manifesto__band {
+    margin-block: var(--s7) var(--s8);
+  }
+
   .blocks {
-    margin-top: var(--s8);
     border-top: 1px solid var(--hairline);
   }
 
   .block {
+    position: relative;
+    display: grid;
+    gap: var(--s2);
     padding-block: var(--s6);
+    padding-inline-start: 0;
     border-bottom: 1px solid var(--hairline);
     font-size: clamp(17px, 2vw, 21px);
     line-height: 1.55;
     max-width: 46ch;
+    transition:
+      padding-inline-start 260ms var(--ease-brut),
+      box-shadow 260ms var(--ease-brut);
+  }
+
+  /* Garis merah tipis di kiri saat aktif/hover */
+  .block__rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 2px;
+    background: var(--red);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform 300ms var(--ease-snap);
+  }
+
+  .block:hover .block__rail,
+  .block:focus-within .block__rail {
+    transform: scaleY(1);
+  }
+
+  .block__text {
+    min-width: 0;
   }
 
   .signature {
@@ -65,10 +130,37 @@ const blocks = [
     letter-spacing: -0.02em;
     font-size: var(--t-h2);
     margin-top: var(--s8);
+    border-left: 2px solid var(--red);
+    padding-left: var(--s5);
   }
 
   .back {
     margin-top: var(--s8);
   }
 
+  /* ≥ 640px: indeks 01–04 menempati kolom kiri yang sempit, teks di kolom kanan */
+  @media (min-width: 640px) {
+    .block {
+      grid-template-columns: 56px 1fr;
+      column-gap: var(--s5);
+      align-items: baseline;
+      max-width: none;
+    }
+
+    .block__text {
+      max-width: 46ch;
+    }
+
+    .block:hover,
+    .block:focus-within {
+      padding-inline-start: var(--s4);
+      box-shadow: inset 1px 0 0 var(--hairline);
+    }
+  }
+
+  @media (pointer: fine) {
+    .block:hover .block__text {
+      color: var(--paper);
+    }
+  }
 </style>

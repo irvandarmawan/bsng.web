@@ -5,6 +5,10 @@ import Button from '../components/Button.astro';
 import Section from '../components/Section.astro';
 import SpecList from '../components/SpecList.astro';
 import SizeTable from '../components/SizeTable.astro';
+import SizePicker from '../components/SizePicker.astro';
+import PhotoSlot from '../components/PhotoSlot.astro';
+import EqBars from '../components/EqBars.astro';
+import Marquee from '../components/Marquee.astro';
 import { SITE, hasShopee, contactLink } from '../config/site';
 
 import { base } from '../config/base';
@@ -36,6 +40,42 @@ const steps = [
   },
 ];
 
+// Tiga bingkai lookbook hero. Tab mengganti foto dengan wipe clip-path.
+const looks = [
+  {
+    id: 'depan',
+    label: '01 DEPAN',
+    src: `${base}images/bsng-produk-depan.jpg`,
+    alt: 'Kaos The Core Anthem tampak depan, Jet Black, logo BSNG. besar di dada',
+    caption: 'FIG. 01 — TAMPAK DEPAN',
+  },
+  {
+    id: 'belakang',
+    label: '02 BELAKANG',
+    src: `${base}images/bsng-produk-belakang.jpg`,
+    alt: 'Kaos The Core Anthem tampak belakang, tulisan MAXIMUM NOISE. di bawah kerah',
+    caption: 'FIG. 02 — TAMPAK BELAKANG',
+  },
+  {
+    id: 'detail',
+    label: '03 DETAIL',
+    src: `${base}images/bsng-detail-sablon.jpg`,
+    alt: 'Detail tekstur sablon DTF doff pada logo BSNG.',
+    caption: 'FIG. 03 — DETAIL SABLON',
+  },
+];
+
+const bandItems = [
+  'BSNG.',
+  'MAXIMUM NOISE',
+  'CHAPTER 01 — THE CORE ANTHEM',
+  'COMBED 24S–30S',
+  'JET BLACK',
+  'DTF DOFF',
+  SITE.priceLabel.toUpperCase(),
+  'MADE TO ORDER',
+];
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -59,89 +99,190 @@ const jsonLd = {
   title="BSNG. — MAXIMUM NOISE. | Chapter 01: The Core Anthem"
   description="Seragam pergerakan dari BSNG. The Core Anthem: combed 24s–30s, regular fit, sablon DTF doff. Rp159.000. Made to order, dicetak di Indonesia."
   jsonLd={jsonLd}
+  preloader
 >
   <section class="hero">
-    <div class="wrap">
-      <p class="label">Chapter {SITE.chapter} — {SITE.product}</p>
+    <div class="wrap hero__grid">
+      <div class="hero__left">
+        <p class="label hero__eyebrow" data-reveal>
+          <span class="hero__ch">Chapter {SITE.chapter}</span>
+          <span class="hero__dash">—</span>
+          <span>{SITE.product}</span>
+          <EqBars height={11} class="hero__eq" />
+        </p>
 
-      <h1 class="hero__mark">
-        <Wordmark fluid />
-      </h1>
+        <h1 class="hero__mark" data-reveal="wipe" data-cursor="BUKA">
+          <Wordmark fluid />
+        </h1>
 
-      <p class="hero__tagline label">{SITE.tagline}</p>
+        <p class="hero__tagline" data-reveal style="--delay:60ms">
+          <span class="hero__noise">{SITE.tagline}</span>
+        </p>
 
-      <div class="hero__body">
-        <p class="lead">Seragam pergerakan untuk yang bicara tanpa berteriak.</p>
-        <p class="hero__meta label">
+        <p class="lead hero__lead" data-reveal style="--delay:140ms">
+          Seragam pergerakan untuk yang bicara tanpa berteriak.
+        </p>
+
+        <p class="hero__meta label" data-reveal style="--delay:200ms">
           Combed 24s–30s · Regular fit · Jet Black · {SITE.priceLabel}
         </p>
+
+        <div class="hero__actions" data-reveal style="--delay:260ms">
+          {
+            hasShopee ? (
+              <Button href={SITE.shopeeProductUrl} variant="primary" external cursor="BUKA">
+                Beli di Shopee
+              </Button>
+            ) : (
+              <Button variant="ghost">Segera dibuka.</Button>
+            )
+          }
+          <Button href={`${base}chapter01/`} variant="ghost" cursor="LIHAT">
+            Spesifikasi lengkap
+          </Button>
+        </div>
       </div>
 
-      <div class="hero__actions">
-        {
-          hasShopee ? (
-            <Button href={SITE.shopeeProductUrl} variant="primary" external>
-              Beli di Shopee
-            </Button>
-          ) : (
-            <Button variant="ghost">Segera dibuka.</Button>
-          )
-        }
-        <Button href={`${base}chapter01/`} variant="ghost">Spesifikasi lengkap</Button>
+      <div class="hero__right">
+        <div
+          class="look"
+          data-lookbook
+          data-reveal="wipe-left"
+          style="--delay:180ms"
+          aria-roledescription="korsel"
+        >
+          <div class="look__frame zoom" data-look-frame>
+            <img
+              class="look__img"
+              data-look-img
+              src={looks[0].src}
+              alt={looks[0].alt}
+              width="960"
+              height="1200"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+            <div class="look__overlay" aria-hidden="true">
+              <span class="look__counter" data-look-count>01</span>
+              <span class="look__corner"></span>
+            </div>
+          </div>
+
+          <div class="look__bar">
+            <div class="look__tabs" role="tablist" aria-label="Lookbook The Core Anthem">
+              {
+                looks.map((look, i) => (
+                  <button
+                    type="button"
+                    class="look__tab"
+                    role="tab"
+                    data-look-tab
+                    data-src={look.src}
+                    data-alt={look.alt}
+                    data-caption={look.caption}
+                    aria-selected={i === 0 ? 'true' : 'false'}
+                    tabindex={i === 0 ? 0 : -1}
+                    aria-controls="look-panel"
+                  >
+                    {look.label}
+                  </button>
+                ))
+              }
+            </div>
+            {/* Tanpa aria-live: rotasi otomatis tidak boleh mengumumkan diri terus-menerus. */}
+            <p class="look__caption label" id="look-panel" data-look-caption>
+              {looks[0].caption}
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
+  <Marquee items={bandItems} duration={40} strongEvery={2} class="band" />
+
   <Section index="01" label="Objek" id="objek">
     <div class="grid-2">
-      <div>
-        <h2>Kaos berat. Potongan lurus. Satu warna.</h2>
-        <p class="mt">
+      <div class="objek__text">
+        <h2 data-reveal>Kaos berat. Potongan lurus. Satu warna.</h2>
+        <p class="mt" data-reveal style="--delay:60ms">
           The Core Anthem dibuat dari katun combed 24s–30s. Cukup tebal untuk jatuh dengan
           benar, cukup dingin untuk dipakai seharian di iklim ini.
         </p>
-        <p>
+        <p data-reveal style="--delay:120ms">
           Logo dicetak besar di dada dengan tekstur noise, supaya sablon DTF tidak jadi bidang
           kaku yang menempel di kulit. Di punggung, satu baris kecil: MAXIMUM NOISE.
         </p>
-        <p class="mt">
-          <a class="inline-link" href={`${base}chapter01/`}>Spesifikasi lengkap →</a>
+        <p class="mt" data-reveal style="--delay:180ms">
+          <a class="inline-link" href={`${base}chapter01/`} data-cursor="LIHAT">
+            Spesifikasi lengkap →
+          </a>
         </p>
+        <div class="objek__spec">
+          <SpecList items={specs} reveal />
+        </div>
       </div>
 
-      <SpecList items={specs} />
+      <div class="objek__media" data-stagger="110">
+        <div class="zoom" data-reveal="wipe">
+          <PhotoSlot
+            ratio="4/5"
+            src={base + "images/bsng-produk-belakang.jpg"}
+            alt="Kaos The Core Anthem tampak belakang, tulisan MAXIMUM NOISE. di bawah kerah"
+            caption="FIG. 02 — TAMPAK BELAKANG"
+            showCaption
+          />
+        </div>
+        <div class="zoom" data-reveal="wipe" style="--delay:110ms">
+          <PhotoSlot
+            ratio="1/1"
+            src={base + "images/bsng-detail-sablon.jpg"}
+            alt="Detail tekstur sablon DTF doff pada logo BSNG."
+            caption="FIG. 03 — DETAIL SABLON"
+            showCaption
+          />
+        </div>
+      </div>
     </div>
   </Section>
 
   <Section index="02" label="Posisi" id="posisi">
     <div class="statement">
-      <h2>Bising bukan soal volume.</h2>
-      <div class="statement__body">
-        <p>Semua orang bicara. Sedikit yang mengatakan sesuatu.</p>
-        <p>
+      <h2 data-reveal="wipe">Bising bukan soal volume.</h2>
+      <div class="statement__body" data-stagger="90">
+        <p data-reveal>
+          <span class="hl">Semua orang bicara.</span> Sedikit yang mengatakan sesuatu.
+        </p>
+        <p data-reveal>
           BSNG. dibuat untuk yang terakhir itu: yang memilih berpikir sebelum bicara, dan tetap
           bicara setelahnya.
         </p>
-        <p class="mt">
-          <a class="inline-link" href={`${base}manifesto/`}>Baca manifesto →</a>
+        <p class="mt" data-reveal>
+          <a class="inline-link" href={`${base}manifesto/`} data-cursor="LIHAT">
+            Baca manifesto →
+          </a>
         </p>
       </div>
     </div>
   </Section>
 
   <Section index="03" label="Cara kerja" id="cara-kerja">
-    <h2>Dicetak setelah kamu pesan.</h2>
-    <p class="mt">
+    <h2 data-reveal>Dicetak setelah kamu pesan.</h2>
+    <p class="mt" data-reveal style="--delay:60ms">
       Tidak ada stok yang menunggu di gudang. Tidak ada sisa yang dibuang.
     </p>
 
-    <ol class="steps">
+    <ol class="steps" data-stagger="120">
       {
         steps.map((step) => (
-          <li class="step">
-            <span class="step__n label">{step.n}</span>
+          <li class="step" data-reveal>
+            <span class="step__n label" aria-hidden="true">
+              {step.n}
+            </span>
             <h3 class="step__title">{step.title}</h3>
             <p class="step__body">{step.body}</p>
+            <span class="step__bar" aria-hidden="true"></span>
           </li>
         ))
       }
@@ -149,45 +290,98 @@ const jsonLd = {
   </Section>
 
   <Section index="04" label="Ukuran" id="ukuran-ringkas">
-    <h2>Diukur dari kaos jadi.</h2>
-    <p class="mt">Lebar dada × panjang badan. Toleransi jahit 1–2 cm.</p>
-    <div class="mt-lg">
-      <SizeTable />
+    <div class="size-cols">
+      <div class="size-cols__left">
+        <h2 data-reveal>Diukur dari kaos jadi.</h2>
+        <p class="mt" data-reveal style="--delay:60ms">
+          Lebar dada × panjang badan. Toleransi jahit 1–2 cm.
+        </p>
+        <div class="mt-lg" data-reveal style="--delay:120ms">
+          <SizePicker active="M" />
+        </div>
+        <div class="mt-lg size-cols__table" data-reveal="wipe" style="--delay:160ms">
+          <SizeTable active="M" />
+        </div>
+        <p class="mt" data-reveal>
+          <a class="inline-link" href={`${base}chapter01/#ukuran`} data-cursor="LIHAT">
+            Tabel ukuran lengkap →
+          </a>
+        </p>
+      </div>
+
+      <div class="size-cols__right" data-stagger="0">
+        <div class="zoom" data-reveal="wipe" style="--delay:200ms">
+          <PhotoSlot
+            ratio="16/9"
+            src={base + "images/bsng-chart-ukuran.jpg"}
+            alt="Panduan ukuran S–XXL, lebar dada dan panjang badan kaos jadi"
+            caption="PANDUAN UKURAN"
+            showCaption
+          />
+        </div>
+      </div>
     </div>
-    <p class="mt">
-      <a class="inline-link" href={`${base}chapter01/#ukuran`}>Tabel ukuran lengkap →</a>
-    </p>
   </Section>
 
   <section class="closing">
     <div class="wrap">
-      <h2>Chapter {SITE.chapter} tersedia.</h2>
-      <p class="mt">Satu produk. Satu warna. Satu pesan.</p>
-      <div class="hero__actions">
+      <div class="closing__head" data-reveal>
+        <EqBars height={16} />
+        <h2>Chapter {SITE.chapter} tersedia.</h2>
+      </div>
+      <p class="mt" data-reveal style="--delay:60ms">Satu produk. Satu warna. Satu pesan.</p>
+      <div class="hero__actions" data-reveal style="--delay:120ms">
         {
           hasShopee ? (
-            <Button href={SITE.shopeeProductUrl} variant="primary" external>
+            <Button href={SITE.shopeeProductUrl} variant="primary" external cursor="BUKA">
               Beli di Shopee
             </Button>
           ) : (
             <Button variant="ghost">Segera dibuka.</Button>
           )
         }
-        <Button
-          href={contactLink}
-          variant="ghost"
-          external
-        >
+        <Button href={contactLink} variant="ghost" external cursor="BUKA">
           Tanya ukuran di DM Instagram
         </Button>
       </div>
     </div>
   </section>
+
+  <Marquee items={['MAXIMUM NOISE', 'BSNG.', SITE.priceLabel.toUpperCase(), 'CHAPTER 01']} duration={26} size="big" />
 </Base>
 
 <style>
   .hero {
     padding-block: clamp(40px, 5vw, 56px) var(--section-y);
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: var(--s7);
+    align-items: start;
+  }
+
+  .hero__left {
+    min-width: 0;
+  }
+
+  .hero__eyebrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+
+  .hero__ch {
+    color: var(--paper);
+  }
+
+  .hero__dash {
+    color: var(--hairline);
+  }
+
+  .hero__eq {
+    margin-inline-start: var(--s2);
   }
 
   /* Wordmark dibatasi tinggi viewport: rasio 2.345:1 */
@@ -198,27 +392,25 @@ const jsonLd = {
   }
 
   .hero__tagline {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
     margin-top: var(--s4);
+    font-family: var(--mono);
     font-size: 12px;
+    font-weight: 700;
     letter-spacing: 0.42em;
+    text-transform: uppercase;
     color: var(--grey);
   }
 
-  .hero__body {
+  .hero__lead {
     margin-top: var(--s6);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s5);
-    align-items: flex-end;
-    justify-content: space-between;
   }
 
   .hero__meta {
+    margin-top: var(--s5);
     color: var(--grey);
-  }
-
-  .hero__body .lead {
-    max-width: 46ch;
   }
 
   .hero__actions {
@@ -228,9 +420,126 @@ const jsonLd = {
     margin-top: var(--s5);
   }
 
+  /* ---- Lookbook hero ---- */
+  .look {
+    display: grid;
+    gap: 0;
+    border: 1px solid var(--hairline);
+  }
+
+  .look__frame {
+    position: relative;
+    display: block;
+    background: var(--ink);
+    overflow: hidden;
+  }
+
+  .look__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .look__img.is-swap {
+    animation: look-wipe 460ms var(--ease-snap) both;
+  }
+
+  @keyframes look-wipe {
+    0% {
+      clip-path: inset(0 0 0 100%);
+    }
+
+    100% {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  .look__overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .look__counter {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 10px 14px;
+    background: var(--ink);
+    border-right: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    font-family: var(--mono);
+    font-size: var(--t-label);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--paper);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .look__corner {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 22px 22px;
+    border-color: transparent transparent var(--red) transparent;
+  }
+
+  .look__bar {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .look__tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .look__tab {
+    height: 44px;
+    padding: 0 var(--s2);
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--hairline);
+    color: var(--grey);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      color 160ms linear,
+      background-color 160ms linear,
+      box-shadow 200ms var(--ease-brut);
+  }
+
+  .look__tab:last-child {
+    border-right: 0;
+  }
+
+  .look__tab:hover {
+    color: var(--paper);
+  }
+
+  .look__tab[aria-selected='true'] {
+    color: var(--paper);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 -2px 0 var(--red);
+  }
+
+  .look__caption {
+    padding: var(--s3) var(--s4);
+    border-top: 1px solid var(--hairline);
+    color: var(--grey);
+  }
+
   /* Anton display: hindari baris terakhir berisi satu kata (lihat docs/04-desain.md) */
   .grid-2 h2,
-  .statement h2 {
+  .statement h2,
+  .size-cols h2 {
     text-wrap: balance;
     max-width: 24ch;
   }
@@ -245,12 +554,7 @@ const jsonLd = {
       margin-top: 14px;
       max-width: min(100%, calc(clamp(200px, 40vh, 480px) * 2.345));
     }
-
-    .hero__body {
-      margin-top: var(--s5);
-    }
   }
-
 
   .grid-2 {
     display: grid;
@@ -262,6 +566,15 @@ const jsonLd = {
     margin-bottom: var(--s5);
   }
 
+  .objek__media {
+    display: grid;
+    gap: var(--s5);
+  }
+
+  .objek__spec {
+    margin-top: var(--s6);
+  }
+
   .mt {
     margin-top: var(--s5);
   }
@@ -270,6 +583,7 @@ const jsonLd = {
     margin-top: var(--s6);
   }
 
+  /* ---- Statement ---- */
   .statement {
     display: grid;
     gap: var(--s6);
@@ -278,8 +592,20 @@ const jsonLd = {
 
   .statement__body {
     max-width: 52ch;
+    border-left: 2px solid var(--red);
+    padding-left: var(--s5);
   }
 
+  .hl {
+    color: var(--paper);
+    background: var(--red);
+    padding: 0 4px;
+    color: var(--paper);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* ---- Steps ---- */
   .steps {
     list-style: none;
     padding: 0;
@@ -290,11 +616,47 @@ const jsonLd = {
   }
 
   .step {
+    position: relative;
     padding-top: var(--s5);
+    transition: background-color 200ms linear;
+  }
+
+  .step__bar {
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline-start: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 420ms var(--ease-snap);
+  }
+
+  .step:hover .step__bar,
+  .step:focus-within .step__bar {
+    transform: scaleX(1);
   }
 
   .step__n {
     color: var(--grey);
+    transition: color 200ms linear;
+  }
+
+  .step.is-in .step__n {
+    animation: n-in 520ms var(--ease-brut) both;
+  }
+
+  @keyframes n-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .step__title {
@@ -307,25 +669,87 @@ const jsonLd = {
     color: var(--grey);
   }
 
+  /* ---- Ukuran ---- */
+  .size-cols {
+    display: grid;
+    gap: var(--s7);
+    align-items: start;
+  }
+
+  .size-cols__left,
+  .size-cols__right {
+    min-width: 0;
+  }
+
+  /* ---- Closing ---- */
   .closing {
     border-top: 1px solid var(--hairline);
     padding-block: var(--section-y);
     background: var(--ink);
   }
 
+  .closing__head {
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+  }
+
+  .closing__head h2 {
+    margin: 0;
+  }
+
+  .band :global(.marquee__item) {
+    padding-block: 16px;
+  }
+
+  /* ≥ 640px: tiga langkah sejajar, nomor langkah naik jadi angka Anton besar */
   @media (min-width: 640px) {
     .steps {
       grid-template-columns: repeat(3, 1fr);
       border-top: 0;
-      gap: var(--s6);
+      gap: 0;
     }
 
     .step {
       border-top: 1px solid var(--hairline);
+      padding-inline: var(--s5);
+    }
+
+    .step:first-child {
+      padding-inline-start: 0;
+    }
+
+    /* Garis vertikal pemisah antar kolom langkah, via shadow inset agar selaras 1px */
+    .step + .step {
+      box-shadow: inset 1px 0 0 var(--hairline);
+    }
+
+    .step__n {
+      display: block;
+      font-family: var(--display);
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+    }
+
+    .step:hover .step__n {
+      color: var(--red);
+    }
+
+    .step__title {
+      margin-top: var(--s4);
     }
   }
 
   @media (min-width: 960px) {
+    /* Hero asimetris: tesis di kiri, bukti visual di kanan, kaki rata bawah */
+    .hero__grid {
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: var(--s8);
+      align-items: end;
+    }
+
     .grid-2 {
       grid-template-columns: 1.15fr 0.85fr;
       gap: var(--s8);
@@ -334,6 +758,16 @@ const jsonLd = {
     .statement {
       grid-template-columns: 1fr 1fr;
       gap: var(--s8);
+    }
+
+    .size-cols {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: var(--s8);
+    }
+
+    .size-cols__right {
+      position: sticky;
+      top: calc(var(--nav-h) + 32px);
     }
   }
 </style>

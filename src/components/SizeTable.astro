@@ -1,9 +1,18 @@
 ---
 import { SIZES } from '../config/site';
+
+interface Props {
+  /** Baris yang disorot saat halaman dibuka (sinkron dengan SizePicker). */
+  active?: string;
+  /** Pilih baris dengan klik → memicu SizePicker. */
+  interactive?: boolean;
+}
+const { active = 'M', interactive = true } = Astro.props;
 ---
 
 <div class="size-wrap">
   <table class="size">
+    <caption class="visually-hidden">Tabel ukuran The Core Anthem, S sampai XXL</caption>
     <thead>
       <tr>
         <th scope="col">Ukuran</th>
@@ -14,10 +23,18 @@ import { SIZES } from '../config/site';
     <tbody>
       {
         SIZES.map((row) => (
-          <tr>
-            <th scope="row">{row.size}</th>
-            <td>{row.chest} cm</td>
-            <td>{row.length} cm</td>
+          <tr
+            data-size-row={row.size}
+            data-chest={row.chest}
+            data-length={row.length}
+            class:list={[row.size === active && 'is-active']}
+            tabindex={interactive ? '0' : undefined}
+          >
+            <th scope="row" class:list={[row.size === active && 'is-active']}>
+              {row.size}
+            </th>
+            <td class:list={[row.size === active && 'is-active']}>{row.chest} cm</td>
+            <td class:list={[row.size === active && 'is-active']}>{row.length} cm</td>
           </tr>
         ))
       }
@@ -64,5 +81,39 @@ import { SIZES } from '../config/site';
 
   td:first-of-type {
     color: var(--paper);
+  }
+
+  tbody tr {
+    transition:
+      background-color 140ms ease-out,
+      box-shadow 140ms ease-out;
+  }
+
+  tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  tbody tr:hover th:first-child {
+    box-shadow: inset 2px 0 0 var(--red);
+  }
+
+  tbody tr:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: -2px;
+  }
+
+  /* Baris aktif dari SizePicker */
+  tbody tr.is-active th:first-child {
+    box-shadow: inset 2px 0 0 var(--red);
+  }
+
+  tbody tr.is-active {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  @media (pointer: fine) {
+    tbody tr[data-size-row] {
+      cursor: pointer;
+    }
   }
 </style>

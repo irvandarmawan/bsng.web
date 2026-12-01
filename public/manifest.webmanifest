@@ -1,0 +1,40 @@
+{
+  "name": "BSNG. — MAXIMUM NOISE",
+  "short_name": "BSNG.",
+  "description": "Seragam pergerakan untuk yang bicara tanpa berteriak. Chapter 01: The Core Anthem.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "lang": "id",
+  "categories": ["shopping", "fashion", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Chapter 01",
+      "short_name": "Chapter 01",
+      "description": "The Core Anthem: spesifikasi, ukuran, perawatan.",
+      "url": "/chapter01/",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Manifesto",
+      "short_name": "Manifesto",
+      "description": "Pernyataan merek BSNG.",
+      "url": "/manifesto/",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

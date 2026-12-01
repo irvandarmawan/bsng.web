@@ -1,0 +1,26 @@
+---
+// Kinetic equalizer — visual signature "Bising" / MAXIMUM NOISE.
+// 10 batang 2px yang berdenyut ritmis. Murni CSS (lihat `@keyframes eq`).
+interface Props {
+  /** `red` (default) di atas gelap, `paper` untuk kontras maksimum. */
+  tone?: 'red' | 'paper';
+  /** Tinggi batang dalam px. */
+  height?: number;
+  class?: string;
+  /** Sembunyikan dari pembaca layar (dekoratif). */
+  decorative?: boolean;
+}
+
+const { tone = 'red', height = 18, class: cls = '', decorative = true } = Astro.props;
+const bars = Array.from({ length: 10 }, (_, i) => i);
+---
+
+<span
+  class:list={['eq', tone === 'paper' && 'eq--paper', cls]}
+  style={`height:${height}px`}
+  aria-hidden={decorative ? 'true' : undefined}
+  role={decorative ? undefined : 'img'}
+  aria-label={decorative ? undefined : 'Visual bising BSNG.'}
+>
+  {bars.map(() => <span class="eq__bar"></span>)}
+</span>

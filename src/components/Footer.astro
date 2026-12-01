@@ -2,12 +2,20 @@
 import Wordmark from './Wordmark.astro';
 import { SITE } from '../config/site';
 
+import { base } from '../config/base';
+
 const year = new Date().getFullYear();
 
 const socials = [
   { label: 'Instagram', href: SITE.social.instagram },
   { label: 'TikTok', href: SITE.social.tiktok },
   { label: 'X', href: SITE.social.x },
+];
+
+const links = [
+  { label: 'Chapter 01', href: `${base}chapter01/` },
+  { label: 'Manifesto', href: `${base}manifesto/` },
+  { label: 'Beli di Shopee', href: SITE.shopeeProductUrl, external: true },
 ];
 ---
 
@@ -18,6 +26,27 @@ const socials = [
         <Wordmark height={28} />
         <p class="label foot__tagline">{SITE.tagline}</p>
       </div>
+
+      <ul class="foot__links">
+        {
+          links.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                target={l.external ? '_blank' : undefined}
+                rel={l.external ? 'noopener noreferrer' : undefined}
+              >
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <button type="button" class="foot__install" data-pwa-install hidden
+            >INSTALL APP</button
+          >
+        </li>
+      </ul>
 
       <ul class="foot__social">
         {
@@ -64,7 +93,8 @@ const socials = [
     letter-spacing: 0.42em;
   }
 
-  .foot__social {
+  .foot__social,
+  .foot__links {
     list-style: none;
     padding: 0;
     display: grid;
@@ -76,18 +106,64 @@ const socials = [
     text-transform: uppercase;
   }
 
-  .foot__social a {
+  /* Kolom navigasi ringkas: sejajar dengan kolom sosial di kanan pada tablet/desktop */
+  @media (min-width: 640px) {
+    .foot__links {
+      margin-inline-start: auto;
+      margin-inline-end: var(--s7);
+    }
+  }
+
+  .foot__social a,
+  .foot__links a {
     color: var(--grey);
   }
 
-  .foot__social a:hover {
+  .foot__social a:hover,
+  .foot__links a:hover {
     color: var(--paper);
   }
 
-  .foot__social a {
+  .foot__social a,
+  .foot__links a {
     display: inline-block;
     padding-block: 10px;
     margin-block: -10px;
+  }
+
+  /* Tombol install PWA: mono, kotak, sejajar dengan tautan navigasi footer.
+     Disembunyikan (atribut hidden) sampai browser memicu beforeinstallprompt. */
+  .foot__install {
+    display: inline-block;
+    margin: 0;
+    padding: 10px 0;
+    margin-block: -10px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--grey);
+    font-family: var(--mono);
+    font-size: var(--t-label);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-align: start;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .foot__install[hidden] {
+    display: none;
+  }
+
+  .foot__install:hover {
+    color: var(--paper);
+  }
+
+  .foot__install:focus-visible {
+    outline: 2px solid var(--paper);
+    outline-offset: 2px;
   }
 
   .foot__handle {

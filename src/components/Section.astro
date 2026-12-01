@@ -9,8 +9,9 @@ const { index, label, id } = Astro.props;
 ---
 
 <section class="sec" id={id}>
+  <span class="sec__line" data-reveal-line="true" aria-hidden="true"></span>
   <div class="wrap">
-    <p class="sec__label label">
+    <p class="sec__label label" data-reveal>
       <span class="sec__num">{index}</span>
       <span class="sec__sep">/</span>
       <span>{label}</span>
@@ -21,8 +22,19 @@ const { index, label, id } = Astro.props;
 
 <style>
   .sec {
+    position: relative;
     border-top: 1px solid var(--hairline);
     padding-block: var(--section-y);
+  }
+
+  /* Garis merah 1px yang menyapu masuk saat section terlihat */
+  .sec__line {
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline: 0;
+    height: 1px;
+    background: var(--red);
+    transform-origin: 0 50%;
   }
 
   .sec__label {
