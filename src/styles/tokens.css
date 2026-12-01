@@ -39,6 +39,6 @@
 
   /* Tata letak */
   --wrap: 1320px;
-  --pad: 24px;
+  --pad: clamp(18px, 4vw, 64px);
   --nav-h: 72px;
 }
