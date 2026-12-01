@@ -1,6 +1,6 @@
 ---
 import Wordmark from './Wordmark.astro';
-import { SITE } from '../config/site';
+import { SITE, hasShopee, hasTokopedia, hasTikTokShop } from '../config/site';
 
 import { base } from '../config/base';
 
@@ -15,7 +15,21 @@ const socials = [
 const links = [
   { label: 'Chapter 01', href: `${base}chapter01/` },
   { label: 'Manifesto', href: `${base}manifesto/` },
-  { label: 'Beli di Shopee', href: SITE.shopeeProductUrl, external: true },
+  {
+    label: hasShopee ? 'Beli di Shopee' : 'Shopee (Segera dibuka)',
+    href: hasShopee ? SITE.shopeeProductUrl : '',
+    external: true,
+  },
+  {
+    label: hasTokopedia ? 'Beli di Tokopedia' : 'Tokopedia (Segera dibuka)',
+    href: hasTokopedia ? SITE.tokopediaProductUrl : '',
+    external: true,
+  },
+  {
+    label: hasTikTokShop ? 'Beli di TikTok Shop' : 'TikTok Shop (Segera dibuka)',
+    href: hasTikTokShop ? SITE.tiktokShopProductUrl : '',
+    external: true,
+  },
 ];
 ---
 
@@ -31,13 +45,17 @@ const links = [
         {
           links.map((l) => (
             <li>
-              <a
-                href={l.href}
-                target={l.external ? '_blank' : undefined}
-                rel={l.external ? 'noopener noreferrer' : undefined}
-              >
-                {l.label}
-              </a>
+              {l.href ? (
+                <a
+                  href={l.href}
+                  target={l.external ? '_blank' : undefined}
+                  rel={l.external ? 'noopener noreferrer' : undefined}
+                >
+                  {l.label}
+                </a>
+              ) : (
+                <span class="foot__soon">{l.label}</span>
+              )}
             </li>
           ))
         }
@@ -115,7 +133,8 @@ const links = [
   }
 
   .foot__social a,
-  .foot__links a {
+  .foot__links a,
+  .foot__soon {
     color: var(--grey);
   }
 
@@ -125,7 +144,8 @@ const links = [
   }
 
   .foot__social a,
-  .foot__links a {
+  .foot__links a,
+  .foot__soon {
     display: inline-block;
     padding-block: 10px;
     margin-block: -10px;

@@ -9,7 +9,7 @@ import SizePicker from '../components/SizePicker.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
 import EqBars from '../components/EqBars.astro';
 import Marquee from '../components/Marquee.astro';
-import { SITE, hasShopee, contactLink } from '../config/site';
+import { SITE, hasShopee, hasTokopedia, hasTikTokShop, contactLink } from '../config/site';
 import { base } from '../config/base';
 
 const specs = [
@@ -25,7 +25,7 @@ const steps = [
   {
     n: '01',
     title: 'Pesan',
-    body: 'Pilih ukuran di Shopee. Bayar. Pesanan masuk ke antrean cetak.',
+    body: 'Pilih ukuran di Shopee, Tokopedia, atau TikTok Shop. Bayar. Pesanan masuk ke antrean cetak.',
   },
   {
     n: '02',
@@ -35,7 +35,7 @@ const steps = [
   {
     n: '03',
     title: 'Kirim',
-    body: 'Dikemas, dikirim. Nomor resi muncul di Shopee.',
+    body: 'Dikemas, dikirim. Nomor resi muncul di marketplace pilihanmu.',
   },
 ];
 
@@ -138,12 +138,34 @@ const jsonLd = {
                 Beli di Shopee
               </Button>
             ) : (
-              <Button variant="ghost">Segera dibuka.</Button>
+              <Button variant="ghost">Shopee — Segera dibuka.</Button>
             )
           }
           <Button href={`${base}chapter01/`} variant="ghost" cursor="LIHAT">
             Spesifikasi lengkap
           </Button>
+        </div>
+
+        <div class="hero__markets" data-reveal style="--delay:280ms" aria-label="Marketplace lainnya">
+          <span class="label hero__markets-label">Juga di</span>
+          {
+            hasTokopedia ? (
+              <Button href={SITE.tokopediaProductUrl} variant="ghost" size="sm" external cursor="BUKA">
+                Tokopedia
+              </Button>
+            ) : (
+              <Button variant="ghost" size="sm">Tokopedia · Segera dibuka.</Button>
+            )
+          }
+          {
+            hasTikTokShop ? (
+              <Button href={SITE.tiktokShopProductUrl} variant="ghost" size="sm" external cursor="BUKA">
+                TikTok Shop
+              </Button>
+            ) : (
+              <Button variant="ghost" size="sm">TikTok Shop · Segera dibuka.</Button>
+            )
+          }
         </div>
       </div>
 
@@ -346,7 +368,25 @@ const jsonLd = {
               Beli di Shopee
             </Button>
           ) : (
-            <Button variant="ghost">Segera dibuka.</Button>
+            <Button variant="ghost">Shopee — Segera dibuka.</Button>
+          )
+        }
+        {
+          hasTokopedia ? (
+            <Button href={SITE.tokopediaProductUrl} variant="ghost" external cursor="BUKA">
+              Beli di Tokopedia
+            </Button>
+          ) : (
+            <Button variant="ghost">Tokopedia · Segera dibuka.</Button>
+          )
+        }
+        {
+          hasTikTokShop ? (
+            <Button href={SITE.tiktokShopProductUrl} variant="ghost" external cursor="BUKA">
+              Beli di TikTok Shop
+            </Button>
+          ) : (
+            <Button variant="ghost">TikTok Shop · Segera dibuka.</Button>
           )
         }
         <Button href={contactLink} variant="ghost" external cursor="BUKA">
@@ -455,6 +495,19 @@ const jsonLd = {
     flex-wrap: wrap;
     gap: var(--s3);
     margin-top: var(--s5);
+  }
+
+  .hero__markets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+    margin-top: var(--s3);
+  }
+
+  .hero__markets-label {
+    color: var(--grey);
+    margin-inline-end: var(--s1);
   }
 
   /* ---- Lookbook Hero (1:1 utuh tanpa crop) ---- */

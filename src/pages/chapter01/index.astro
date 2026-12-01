@@ -8,7 +8,7 @@ import SizeTable from '../../components/SizeTable.astro';
 import SizePicker from '../../components/SizePicker.astro';
 import PhotoSlot from '../../components/PhotoSlot.astro';
 import EqBars from '../../components/EqBars.astro';
-import { SITE, hasShopee, contactLink } from '../../config/site';
+import { SITE, hasShopee, hasTokopedia, hasTikTokShop, contactLink } from '../../config/site';
 
 import { base } from '../../config/base';
 
@@ -30,8 +30,8 @@ const faq = [
   },
   {
     n: '02',
-    q: 'Berapa lama sampai?',
-    a: '1–2 hari kerja untuk produksi, ditambah waktu kirim sesuai layanan di Shopee.',
+    q: 'Berapa lama pengiriman?',
+    a: '1–2 hari kerja untuk produksi, ditambah waktu kirim sesuai layanan di Shopee, Tokopedia, atau TikTok Shop.',
   },
   {
     n: '03',
@@ -133,7 +133,25 @@ const photos = [
                 Beli di Shopee
               </Button>
             ) : (
-              <Button variant="ghost">Segera dibuka.</Button>
+              <Button variant="ghost">Shopee — Segera dibuka.</Button>
+            )
+          }
+          {
+            hasTokopedia ? (
+              <Button href={SITE.tokopediaProductUrl} variant="ghost" external cursor="BUKA">
+                Beli di Tokopedia
+              </Button>
+            ) : (
+              <Button variant="ghost">Tokopedia · Segera dibuka.</Button>
+            )
+          }
+          {
+            hasTikTokShop ? (
+              <Button href={SITE.tiktokShopProductUrl} variant="ghost" external cursor="BUKA">
+                Beli di TikTok Shop
+              </Button>
+            ) : (
+              <Button variant="ghost">TikTok Shop · Segera dibuka.</Button>
             )
           }
         </div>
@@ -202,7 +220,7 @@ const photos = [
         <h2>Pengiriman.</h2>
         <p class="mt">
           Dikirim dari Indonesia. Produksi 1–2 hari kerja, lalu pengiriman sesuai layanan yang dipilih
-          di Shopee.
+          di Shopee, Tokopedia, atau TikTok Shop.
         </p>
         <p>
           Tidak melayani tukar ukuran karena sistem made-to-order. Pastikan cek tabel ukuran
@@ -389,6 +407,7 @@ const photos = [
 
   .head__actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--s3);
     margin-top: var(--s5);
   }
