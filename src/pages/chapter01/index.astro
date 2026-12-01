@@ -92,7 +92,7 @@ const photos = [
               >
                 <span class="zoom shot__zoom">
                   <PhotoSlot
-                    ratio={i === 2 ? '1/1' : '4/5'}
+                    ratio="1/1"
                     src={photo.src}
                     alt={photo.alt}
                     caption={photo.caption}
@@ -168,7 +168,7 @@ const photos = [
         >
           <span class="zoom shot__zoom">
             <PhotoSlot
-              ratio="16/9"
+              ratio="1/1"
               src={photos[3].src}
               alt={photos[3].alt}
               caption="PANDUAN UKURAN"
@@ -284,7 +284,7 @@ const photos = [
     </div>
 
     <div class="lightbox__stage">
-      <img class="lightbox__img" data-lb-img src={photos[0].src} alt={photos[0].alt} width="960" height="1200" decoding="async" />
+      <img class="lightbox__img" data-lb-img src={photos[0].src} alt={photos[0].alt} width="1024" height="1024" decoding="async" />
     </div>
 
     <div class="lightbox__foot">
