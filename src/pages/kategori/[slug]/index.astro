@@ -1,6 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import Nav from '../../../components/Nav.astro';
+
 
 import Breadcrumb from '../../../components/Breadcrumb.astro';
 import CatalogCard from '../../../components/CatalogCard.astro';
@@ -20,7 +20,7 @@ const products = getProductsByCategory(category.name);
 ---
 
 <Base title={`${category.name} — Kategori BSNG.` } description={category.description}>
-  <Nav />
+
 
   <main id="main">
     <div class="wrap" style="padding-top: var(--s5);">
