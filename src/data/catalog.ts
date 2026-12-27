@@ -204,27 +204,11 @@ export const CATALOG: CatalogProduct[] = [
     isDirectProductLink: false,
     images: [
       {
-        src: 'images/katalog/punk-rock/mockup.jpg',
-        width: 1200,
-        height: 1200,
-        ratio: '1/1',
-        caption: '01 / DEPAN & BELAKANG',
-        alt: 'Mockup kaos BSNG Punk Rock tampak depan dan belakang',
-      },
-      {
-        src: 'images/katalog/punk-rock/artwork.jpg',
-        width: 1200,
-        height: 1600,
-        ratio: '3/4',
-        caption: '02 / DETAIL GRAFIS',
-        alt: 'Ilustrasi tengkorak PUNK ROCK Born to Rebel',
-      },
-      {
         src: 'images/katalog/punk-rock/lookbook.jpg',
         width: 1200,
         height: 1600,
         ratio: '3/4',
-        caption: '03 / STREET LOOKBOOK',
+        caption: '01 / STREET LOOKBOOK',
         alt: 'Lookbook kaos BSNG Punk Rock di gang urban',
       },
     ],
