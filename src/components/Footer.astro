@@ -1,7 +1,6 @@
 ---
 import Wordmark from './Wordmark.astro';
 import { SITE, hasShopee, hasTokopedia, hasTikTokShop } from '../config/site';
-
 import { base } from '../config/base';
 
 const year = new Date().getFullYear();
@@ -10,26 +9,6 @@ const socials = [
   { label: 'Instagram', href: SITE.social.instagram },
   { label: 'TikTok', href: SITE.social.tiktok },
   { label: 'X', href: SITE.social.x },
-];
-
-const links = [
-  { label: 'Chapter 01', href: `${base}chapter01/` },
-  { label: 'Manifesto', href: `${base}manifesto/` },
-  {
-    label: hasShopee ? 'Beli di Shopee' : 'Shopee (Segera dibuka)',
-    href: hasShopee ? SITE.shopeeProductUrl : '',
-    external: true,
-  },
-  {
-    label: hasTokopedia ? 'Beli di Tokopedia' : 'Tokopedia (Segera dibuka)',
-    href: hasTokopedia ? SITE.tokopediaProductUrl : '',
-    external: true,
-  },
-  {
-    label: hasTikTokShop ? 'Beli di TikTok Shop' : 'TikTok Shop (Segera dibuka)',
-    href: hasTikTokShop ? SITE.tiktokShopProductUrl : '',
-    external: true,
-  },
 ];
 ---
 
@@ -41,52 +20,75 @@ const links = [
         <p class="label foot__tagline">{SITE.tagline}</p>
       </div>
 
-      <ul class="foot__links">
-        {
-          links.map((l) => (
+      <div class="foot__columns">
+        <div class="foot__col">
+          <span class="label foot__col-title">Hierarki</span>
+          <ul class="foot__links">
+            <li><a href={`${base}`}>Beranda</a></li>
+            <li><a href={`${base}kategori/`}>Kategori</a></li>
+            <li><a href={`${base}katalog/`}>Katalog</a></li>
+            <li><a href={`${base}panduan/`}>Panduan</a></li>
+            <li><a href={`${base}manifesto/`}>Manifesto</a></li>
+          </ul>
+        </div>
+
+        <div class="foot__col">
+          <span class="label foot__col-title">Produk</span>
+          <ul class="foot__links">
+            <li><a href={`${base}katalog/core-anthem/`}>The Core Anthem</a></li>
+            <li><a href={`${base}katalog/ultras-massimo-rumore/`}>Ultras Massimo Rumore</a></li>
+            <li><a href={`${base}katalog/punk-rock/`}>Punk Rock</a></li>
+          </ul>
+        </div>
+
+        <div class="foot__col">
+          <span class="label foot__col-title">Kanal Resmi</span>
+          <ul class="foot__links">
             <li>
-              {l.href ? (
-                <a
-                  href={l.href}
-                  target={l.external ? '_blank' : undefined}
-                  rel={l.external ? 'noopener noreferrer' : undefined}
-                >
-                  {l.label}
-                </a>
+              {hasShopee ? (
+                <a href={SITE.shopeeProductUrl} target="_blank" rel="noopener noreferrer">Shopee</a>
               ) : (
-                <span class="foot__soon">{l.label}</span>
+                <span class="foot__soon">Shopee (Segera)</span>
               )}
             </li>
-          ))
-        }
-        <li>
-          <button type="button" class="foot__install" data-pwa-install hidden
-            >INSTALL APP</button
-          >
-        </li>
-      </ul>
-
-      <ul class="foot__social">
-        {
-          socials.map((s) => (
             <li>
-              <a href={s.href} target="_blank" rel="noopener noreferrer">
-                {s.label}
-                <span class="foot__handle">@bsng.co</span>
-              </a>
+              {hasTokopedia ? (
+                <a href={SITE.tokopediaProductUrl} target="_blank" rel="noopener noreferrer">Tokopedia</a>
+              ) : (
+                <span class="foot__soon">Tokopedia (Segera)</span>
+              )}
             </li>
-          ))
-        }
-      </ul>
+            <li>
+              {hasTikTokShop ? (
+                <a href={SITE.tiktokShopProductUrl} target="_blank" rel="noopener noreferrer">TikTok Shop</a>
+              ) : (
+                <span class="foot__soon">TikTok Shop (Segera)</span>
+              )}
+            </li>
+            {socials.map((s) => (
+              <li>
+                <a href={s.href} target="_blank" rel="noopener noreferrer">
+                  {s.label} <span class="foot__handle">@bsng.co</span>
+                </a>
+              </li>
+            ))}
+            <li>
+              <button type="button" class="foot__install" data-pwa-install hidden>
+                INSTALL APP
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
 
     <div class="foot__bottom">
       <p class="label">Made to order. Dicetak di Indonesia.</p>
       <p class="label">
         © {year} BSNG. · Powered by{' '}
-        <a class="foot__credit" href={SITE.poweredBy.href} target="_blank" rel="noopener noreferrer"
-          >{SITE.poweredBy.label}</a
-        >
+        <a class="foot__credit" href={SITE.poweredBy.href} target="_blank" rel="noopener noreferrer">
+          {SITE.poweredBy.label}
+        </a>
       </p>
     </div>
   </div>
@@ -100,10 +102,20 @@ const links = [
 
   .foot__top {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--s6);
-    justify-content: space-between;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--s7);
+  }
+
+  @media (min-width: 768px) {
+    .foot__top {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+  }
+
+  .foot__brand {
+    max-width: 300px;
   }
 
   .foot__tagline {
@@ -111,10 +123,29 @@ const links = [
     letter-spacing: 0.42em;
   }
 
-  .foot__social,
+  .foot__columns {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s6);
+  }
+
+  @media (min-width: 640px) {
+    .foot__columns {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s8);
+    }
+  }
+
+  .foot__col-title {
+    display: block;
+    color: var(--paper);
+    margin-bottom: var(--s3);
+  }
+
   .foot__links {
     list-style: none;
     padding: 0;
+    margin: 0;
     display: grid;
     gap: var(--s2);
     font-family: var(--mono);
@@ -124,40 +155,25 @@ const links = [
     text-transform: uppercase;
   }
 
-  /* Kolom navigasi ringkas: sejajar dengan kolom sosial di kanan pada tablet/desktop */
-  @media (min-width: 640px) {
-    .foot__links {
-      margin-inline-start: auto;
-      margin-inline-end: var(--s7);
-    }
-  }
-
-  .foot__social a,
   .foot__links a,
   .foot__soon {
     color: var(--grey);
   }
 
-  .foot__social a:hover,
   .foot__links a:hover {
     color: var(--paper);
   }
 
-  .foot__social a,
   .foot__links a,
   .foot__soon {
     display: inline-block;
-    padding-block: 10px;
-    margin-block: -10px;
+    padding-block: 4px;
   }
 
-  /* Tombol install PWA: mono, kotak, sejajar dengan tautan navigasi footer.
-     Disembunyikan (atribut hidden) sampai browser memicu beforeinstallprompt. */
   .foot__install {
     display: inline-block;
     margin: 0;
-    padding: 10px 0;
-    margin-block: -10px;
+    padding: 4px 0;
     background: none;
     border: 0;
     border-radius: 0;
@@ -187,7 +203,7 @@ const links = [
   }
 
   .foot__handle {
-    margin-inline-start: 12px;
+    margin-inline-start: 4px;
     letter-spacing: 0.04em;
     text-transform: none;
     color: var(--grey);

@@ -1,0 +1,155 @@
+---
+import type { CatalogProduct } from '../data/catalog';
+import { base } from '../config/base';
+import Button from './Button.astro';
+
+interface Props {
+  product: CatalogProduct;
+}
+
+const { product } = Astro.props;
+const primaryImage = product.images[0];
+const detailUrl = `${base}katalog/${product.slug}/`;
+const catSlug = product.category.toLowerCase().replace(/\s+/g, '-');
+const categoryUrl = `${base}kategori/${catSlug}/`;
+---
+
+<article class="catalog-card">
+  <a href={detailUrl} class="catalog-card__media">
+    {primaryImage ? (
+      <img
+        src={`${base}${primaryImage.src.replace(/^\//, '')}`}
+        alt={primaryImage.alt}
+        width={primaryImage.width}
+        height={primaryImage.height}
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <div class="catalog-card__placeholder label">{product.code}</div>
+    )}
+  </a>
+  <div class="catalog-card__body">
+    <div class="catalog-card__meta">
+      <span class="label">{product.code}</span>
+      <a href={categoryUrl} class="label catalog-card__cat">{product.category}</a>
+    </div>
+    <h3 class="catalog-card__title">
+      <a href={detailUrl}>{product.name}</a>
+    </h3>
+    <p class="catalog-card__desc">{product.description}</p>
+    <div class="catalog-card__footer">
+      <span class="catalog-card__price">{product.priceLabel}</span>
+      <Button href={detailUrl} variant="ghost" size="sm">LIHAT DETAIL</Button>
+    </div>
+  </div>
+</article>
+
+<style>
+  .catalog-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: 0;
+    transition: border-color .15s ease;
+  }
+
+  .catalog-card:hover {
+    border-color: var(--grey);
+  }
+
+  .catalog-card__media {
+    display: block;
+    width: 100%;
+    background: var(--ink);
+    border-bottom: 1px solid var(--hairline);
+    overflow: hidden;
+  }
+
+  .catalog-card__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4/5;
+    object-fit: cover;
+    transition: transform .3s ease;
+  }
+
+  .catalog-card:hover .catalog-card__media img {
+    transform: scale(1.02);
+  }
+
+  .catalog-card__placeholder {
+    aspect-ratio: 4/5;
+    display: grid;
+    place-items: center;
+    color: var(--grey);
+  }
+
+  .catalog-card__body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding: var(--s5);
+  }
+
+  .catalog-card__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--s3);
+  }
+
+  .catalog-card__cat {
+    color: var(--grey);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .catalog-card__cat:hover {
+    color: var(--paper);
+  }
+
+  .catalog-card__title {
+    font-family: var(--display);
+    font-size: 1.75rem;
+    line-height: 1.1;
+    letter-spacing: 0;
+    margin-bottom: var(--s3);
+  }
+
+  .catalog-card__title a {
+    color: var(--paper);
+    text-decoration: none;
+  }
+
+  .catalog-card__title a:hover {
+    color: var(--red);
+  }
+
+  .catalog-card__desc {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--grey);
+    margin-bottom: var(--s5);
+    flex-grow: 1;
+  }
+
+  .catalog-card__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--hairline);
+    padding-top: var(--s4);
+    margin-top: auto;
+  }
+
+  .catalog-card__price {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--paper);
+  }
+</style>

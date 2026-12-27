@@ -1,8 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Wordmark from '../../components/Wordmark.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
 import { base } from '../../config/base';
 import { SITE } from '../../config/site';
+import { CATALOG, CATEGORIES } from '../../data/catalog';
 
 const palette = [
   { name: 'Jet Black', hex: '#0A0A0A', role: 'Latar utama. Dasar seluruh halaman.' },
@@ -31,27 +33,63 @@ const docs = [
   '00-brief.md', '01-brand.md', '02-arsitektur.md', '03-konten.md', '04-desain.md',
   '05-teknis.md', '06-rencana-kerja.md', '07-deploy.md', '08-aset.md',
 ];
+
+const routes = [
+  { path: base, label: 'Beranda (Root)' },
+  { path: `${base}kategori/`, label: 'Indeks Kategori' },
+  { path: `${base}kategori/terracewear/`, label: 'Kategori Terracewear' },
+  { path: `${base}katalog/`, label: 'Arsip Katalog Lengkap' },
+  { path: `${base}katalog/core-anthem/`, label: 'Produk: The Core Anthem' },
+  { path: `${base}katalog/ultras-massimo-rumore/`, label: 'Produk: Ultras Massimo Rumore' },
+  { path: `${base}katalog/punk-rock/`, label: 'Produk: Punk Rock' },
+  { path: `${base}panduan/`, label: 'Panduan Ukuran & Produksi' },
+  { path: `${base}manifesto/`, label: 'Manifesto Merek' },
+  { path: `${base}chapter01/`, label: 'Chapter 01 (Legacy Hero)' },
+  { path: `${base}dashboard/`, label: 'Dashboard Internal' },
+];
 ---
 
 <Base
   title="Dashboard Brand | BSNG."
-  description="Panel brand BSNG.: identitas, palet, tipografi, logo, kanal, dan dokumen. Halaman produk ada di /chapter01/."
+  description="Panel brand BSNG.: identitas, palet, tipografi, logo, kanal, katalog multi-produk, dan dokumen."
   noindex
 >
   <section class="head">
+    <div class="wrap" style="margin-bottom: var(--s5);">
+      <Breadcrumb items={[
+        { label: 'Beranda', href: base },
+        { label: 'Dashboard' }
+      ]} />
+    </div>
+
     <div class="wrap">
       <p class="label">Internal · tidak diindeks</p>
       <div class="head__mark"><Wordmark fluid /></div>
       <p class="head__tagline label">{SITE.tagline}</p>
       <dl class="head__meta">
         <div><dt>Chapter</dt><dd>{SITE.chapter}</dd></div>
-        <div><dt>Produk</dt><dd>{SITE.product}</dd></div>
+        <div><dt>Koleksi</dt><dd>3 Drops Aktif</dd></div>
         <div><dt>Status</dt><dd>Made to order</dd></div>
       </dl>
     </div>
   </section>
 
   <div class="wrap stack">
+    <section class="card">
+      <header class="card__head">
+        <h2 class="card__title">Struktur & Rute Situs</h2>
+        <p class="card__note">Peta rute resmi hierarki situs.</p>
+      </header>
+      <ul class="routes-list">
+        {routes.map((r) => (
+          <li>
+            <a class="link" href={r.path}>{r.path}</a>
+            <span class="route-label">{r.label}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
     <section class="card">
       <header class="card__head">
         <h2 class="card__title">Identitas</h2>
@@ -138,31 +176,32 @@ const docs = [
 
     <section class="card">
       <header class="card__head">
-        <h2 class="card__title">Produk aktif</h2>
-        <p class="card__note">Halaman produk: <a class="link" href={`${base}chapter01/`}>/chapter01/</a></p>
+        <h2 class="card__title">Katalog Produk Aktif (3 Drops)</h2>
+        <p class="card__note">Halaman katalog utama: <a class="link" href={`${base}katalog/`}>/katalog/</a></p>
       </header>
-      <div class="product">
-        <img
-          class="product__photo"
-          src={`${base}images/bsng-produk-depan.jpg`}
-          alt="Kaos The Core Anthem tampak depan, Jet Black, logo BSNG. besar di dada"
-          width="1024" height="1024" loading="lazy"
-        />
-        <div class="product__body">
-          <h3 class="product__name">{SITE.product}</h3>
-          <dl class="kv kv--tight">
-            <div><dt>Chapter</dt><dd>{SITE.chapter}</dd></div>
-            <div><dt>Harga</dt><dd>{SITE.priceLabel}</dd></div>
-            <div><dt>Status</dt><dd>Made to order</dd></div>
-            <div><dt>Bahan</dt><dd>Combed 24s–30s</dd></div>
-            <div><dt>Potongan</dt><dd>Regular fit</dd></div>
-            <div><dt>Sablon</dt><dd>DTF doff</dd></div>
-          </dl>
-          <div class="acts">
-            <a class="link" href={`${base}chapter01/`}>Halaman produk →</a>
-            <a class="link" href={SITE.shopeeProductUrl} target="_blank" rel="noopener noreferrer">Listing Shopee →</a>
+      <div class="catalog-dash-grid">
+        {CATALOG.map((prod) => (
+          <div class="product">
+            <img
+              class="product__photo"
+              src={`${base}${prod.images[0].src.replace(/^\//, '')}`}
+              alt={prod.images[0].alt}
+              width="1024" height="1024" loading="lazy"
+            />
+            <div class="product__body">
+              <h3 class="product__name">{prod.code} — {prod.name}</h3>
+              <dl class="kv kv--tight">
+                <div><dt>Kategori</dt><dd>{prod.category}</dd></div>
+                <div><dt>Harga</dt><dd>{prod.priceLabel}</dd></div>
+                <div><dt>Status</dt><dd>Made to order</dd></div>
+                <div><dt>Bahan</dt><dd>Combed 24s</dd></div>
+              </dl>
+              <div class="acts">
+                <a class="link" href={`${base}katalog/${prod.slug}/`}>Detail produk →</a>
+              </div>
+            </div>
           </div>
-        </div>
+        ))}
       </div>
     </section>
 
@@ -286,6 +325,30 @@ const docs = [
 
   .card__note code {
     color: var(--paper);
+  }
+
+  .routes-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--s3);
+  }
+
+  .routes-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--hairline);
+    padding-bottom: var(--s2);
+    gap: var(--s2);
+  }
+
+  .route-label {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--grey);
   }
 
   .kv {
@@ -423,9 +486,6 @@ const docs = [
     list-style: none;
     display: grid;
     gap: var(--s5);
-  }
-
-  .logos {
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     min-width: 0;
   }
@@ -475,10 +535,22 @@ const docs = [
     color: var(--grey);
   }
 
+  .catalog-dash-grid {
+    display: grid;
+    gap: var(--s6);
+  }
+
   .product {
     display: grid;
     gap: var(--s5);
     align-items: start;
+    border-top: 1px solid var(--hairline);
+    padding-top: var(--s5);
+  }
+
+  .product:first-child {
+    border-top: 0;
+    padding-top: 0;
   }
 
   @media (min-width: 720px) {

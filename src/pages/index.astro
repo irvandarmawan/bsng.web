@@ -4,16 +4,17 @@ import Wordmark from '../components/Wordmark.astro';
 import Button from '../components/Button.astro';
 import Section from '../components/Section.astro';
 import SpecList from '../components/SpecList.astro';
-import SizeTable from '../components/SizeTable.astro';
-import SizePicker from '../components/SizePicker.astro';
 import PhotoSlot from '../components/PhotoSlot.astro';
 import EqBars from '../components/EqBars.astro';
 import Marquee from '../components/Marquee.astro';
+import CatalogCard from '../components/CatalogCard.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { CATALOG, CATEGORIES } from '../data/catalog';
 import { SITE, hasShopee, hasTokopedia, hasTikTokShop, contactLink } from '../config/site';
 import { base } from '../config/base';
 
 const specs = [
-  { label: 'Bahan', value: '100% Cotton Combed 24s–30s' },
+  { label: 'Bahan', value: '100% Cotton Combed 24s' },
   { label: 'Potongan', value: 'Regular fit' },
   { label: 'Warna', value: 'Jet Black' },
   { label: 'Sablon', value: 'DTF premium, finishing doff' },
@@ -39,65 +40,42 @@ const steps = [
   },
 ];
 
-// Semua aset foto produk berdimensi asli 1024x1024 (1:1).
-// Bingkai memakai rasio 1:1 agar tidak ada bagian foto yang terpotong (crop).
-const looks = [
-  {
-    id: 'depan',
-    label: '01 DEPAN',
-    src: `${base}images/bsng-produk-depan.jpg`,
-    alt: 'Kaos The Core Anthem tampak depan, Jet Black, logo BSNG. besar di dada',
-    caption: 'FIG. 01 — TAMPAK DEPAN',
-  },
-  {
-    id: 'belakang',
-    label: '02 BELAKANG',
-    src: `${base}images/bsng-produk-belakang.jpg`,
-    alt: 'Kaos The Core Anthem tampak belakang, tulisan MAXIMUM NOISE. di bawah kerah',
-    caption: 'FIG. 02 — TAMPAK BELAKANG',
-  },
-  {
-    id: 'detail',
-    label: '03 DETAIL',
-    src: `${base}images/bsng-detail-sablon.jpg`,
-    alt: 'Detail tekstur sablon DTF doff pada logo BSNG.',
-    caption: 'FIG. 03 — DETAIL SABLON',
-  },
-];
+// Lookbook interaktif hero: berganti antar 3 produk di CATALOG
+const looks = CATALOG.map((prod) => ({
+  id: prod.slug,
+  label: `${prod.id} / ${prod.name.toUpperCase()}`,
+  src: `${base}${prod.images[0].src.replace(/^\//, '')}`,
+  alt: prod.images[0].alt,
+  caption: `${prod.code} — ${prod.name.toUpperCase()}`,
+  detailUrl: `${base}katalog/${prod.slug}/`,
+}));
 
 const bandItems = [
   'BSNG.',
   'MAXIMUM NOISE',
-  'CHAPTER 01 — THE CORE ANTHEM',
-  'COMBED 24S–30S',
-  'JET BLACK',
+  '3 DROPS LIVE',
+  'THE CORE ANTHEM',
+  'ULTRAS MASSIMO RUMORE',
+  'PUNK ROCK',
+  'COMBED 24S',
   'DTF DOFF',
-  SITE.priceLabel.toUpperCase(),
+  'RP159.000',
   'MADE TO ORDER',
 ];
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: SITE.product,
-  brand: { '@type': 'Brand', name: SITE.name },
-  description:
-    'Kaos katun combed 24s–30s, regular fit, Jet Black. Sablon DTF premium finishing doff.',
-  material: '100% Cotton Combed 24s–30s',
-  color: 'Jet Black',
-  offers: {
-    '@type': 'Offer',
-    price: String(SITE.price),
-    priceCurrency: 'IDR',
-    availability: 'https://schema.org/MadeToOrder',
-    url: SITE.shopeeProductUrl || undefined,
-  },
+  '@type': 'Organization',
+  name: SITE.name,
+  url: 'https://bsng.pediaversal.my.id',
+  logo: `${base}logo/bsng-logo-primary.svg`,
+  sameAs: [SITE.social.instagram, SITE.social.tiktok, SITE.social.x],
 };
 ---
 
 <Base
-  title="BSNG. — MAXIMUM NOISE. | Chapter 01: The Core Anthem"
-  description="Seragam pergerakan dari BSNG. The Core Anthem: combed 24s–30s, regular fit, sablon DTF doff. Rp159.000. Made to order, dicetak di Indonesia."
+  title="BSNG. — MAXIMUM NOISE. | Katalog & Seragam Pergerakan"
+  description="Koleksi pakaian pergerakan dari BSNG.: The Core Anthem, Ultras Massimo Rumore, dan Punk Rock. Combed 24s, sablon DTF doff. Rp159.000. Made to order."
   jsonLd={jsonLd}
   preloader
 >
@@ -105,9 +83,9 @@ const jsonLd = {
     <div class="wrap hero__grid">
       <div class="hero__left">
         <p class="label hero__eyebrow" data-reveal>
-          <span class="hero__ch">Chapter {SITE.chapter}</span>
+          <span class="hero__ch">3 DROPS LIVE</span>
           <span class="hero__dash" aria-hidden="true">/</span>
-          <span>{SITE.product}</span>
+          <span>KATALOG RESMI</span>
           <EqBars height={11} class="hero__eq" />
         </p>
 
@@ -124,37 +102,40 @@ const jsonLd = {
           Seragam pergerakan untuk yang bicara tanpa berteriak.
         </p>
 
-        <ul class="hero__chips" data-reveal style="--delay:180ms" aria-label="Ringkasan produk">
-          <li>Combed 24s–30s</li>
-          <li>Regular fit</li>
-          <li>Jet Black</li>
+        <ul class="hero__chips" data-reveal style="--delay:180ms" aria-label="Ringkasan koleksi">
+          <li>3 Drops Aktif</li>
+          <li>Combed 24s</li>
+          <li>Sablon DTF Doff</li>
           <li class="hero__chip-price">{SITE.priceLabel}</li>
         </ul>
 
         <div class="hero__actions" data-reveal style="--delay:240ms">
-          {
-            hasShopee ? (
-              <Button href={SITE.shopeeProductUrl} variant="primary" external cursor="BUKA">
-                Beli di Shopee
-              </Button>
-            ) : (
-              <Button variant="ghost">Shopee — Segera dibuka.</Button>
-            )
-          }
-          <Button href={`${base}chapter01/`} variant="ghost" cursor="LIHAT">
-            Spesifikasi lengkap
+          <Button href={`${base}katalog/`} variant="primary" cursor="BUKA">
+            Jelajahi Katalog
+          </Button>
+          <Button href={`${base}kategori/`} variant="ghost" cursor="BUKA">
+            Lihat Kategori
           </Button>
         </div>
 
         <div class="hero__markets" data-reveal style="--delay:280ms" aria-label="Marketplace lainnya">
-          <span class="label hero__markets-label">Juga di</span>
+          <span class="label hero__markets-label">Kanal Resmi:</span>
+          {
+            hasShopee ? (
+              <Button href={SITE.shopeeProductUrl} variant="ghost" size="sm" external cursor="BUKA">
+                Shopee
+              </Button>
+            ) : (
+              <Button variant="ghost" size="sm">Shopee · Segera</Button>
+            )
+          }
           {
             hasTokopedia ? (
               <Button href={SITE.tokopediaProductUrl} variant="ghost" size="sm" external cursor="BUKA">
                 Tokopedia
               </Button>
             ) : (
-              <Button variant="ghost" size="sm">Tokopedia · Segera dibuka.</Button>
+              <Button variant="ghost" size="sm">Tokopedia · Segera</Button>
             )
           }
           {
@@ -163,7 +144,7 @@ const jsonLd = {
                 TikTok Shop
               </Button>
             ) : (
-              <Button variant="ghost" size="sm">TikTok Shop · Segera dibuka.</Button>
+              <Button variant="ghost" size="sm">TikTok Shop · Segera</Button>
             )
           }
         </div>
@@ -196,7 +177,7 @@ const jsonLd = {
           </div>
 
           <div class="look__bar">
-            <div class="look__tabs" role="tablist" aria-label="Lookbook The Core Anthem">
+            <div class="look__tabs" role="tablist" aria-label="Koleksi Drop BSNG.">
               {
                 looks.map((look, i) => (
                   <button
@@ -227,24 +208,87 @@ const jsonLd = {
 
   <Marquee items={bandItems} duration={40} strongEvery={2} class="band" />
 
-  <Section index="01" label="Objek" id="objek">
+  <!-- Section 01 / Kategori -->
+  <Section index="01" label="Kategori" id="kategori">
+    <div class="sec-head-row" data-reveal>
+      <div>
+        <h2>Kategori Lini Produk</h2>
+        <p class="sec-sub">Struktur klasifikasi lini pergerakan BSNG.</p>
+      </div>
+      <div>
+        <Button href={`${base}kategori/`} variant="ghost" size="md">
+          SEMUA KATEGORI →
+        </Button>
+      </div>
+    </div>
+
+    <div class="cat-preview-grid" data-stagger="100">
+      {CATEGORIES.map((cat) => (
+        <article class={`cat-preview-card ${cat.status === 'COMING_SOON' ? 'is-disabled' : ''}`} data-reveal>
+          <div class="cat-preview-card__head">
+            <span class="label">{cat.code}</span>
+            <span class={`label ${cat.status === 'ACTIVE' ? 'text-red' : 'text-grey'}`}>
+              {cat.status === 'ACTIVE' ? '3 DROPS / AKTIF' : 'SEGERA HADIR'}
+            </span>
+          </div>
+          <h3 class="cat-preview-card__title">{cat.name}</h3>
+          <p class="cat-preview-card__tagline">{cat.tagline}</p>
+          <p class="cat-preview-card__desc">{cat.description}</p>
+          <div class="cat-preview-card__foot">
+            {cat.status === 'ACTIVE' ? (
+              <Button href={`${base}kategori/${cat.slug}/`} variant="ghost" size="sm">
+                BUKA KATEGORI →
+              </Button>
+            ) : (
+              <span class="label text-grey">SEGERA DIRILIS</span>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </Section>
+
+  <!-- Section 02 / Katalog Terbaru -->
+  <Section index="02" label="Katalog Terbaru" id="katalog">
+    <div class="sec-head-row" data-reveal>
+      <div>
+        <h2>Tiga drop. Satu sikap.</h2>
+        <p class="sec-sub">Pilih seragam pergerakanmu. Dicetak sesuai pesanan.</p>
+      </div>
+      <div>
+        <Button href={`${base}katalog/`} variant="ghost" size="md">
+          KATALOG LENGKAP →
+        </Button>
+      </div>
+    </div>
+
+    <div class="cat-grid-preview" data-stagger="80">
+      {CATALOG.map((prod) => (
+        <div data-reveal>
+          <CatalogCard product={prod} />
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <!-- Section 03 / Standar & Cara Kerja -->
+  <Section index="03" label="Standar & Cara Kerja" id="proses">
     <div class="objek">
       <div class="objek__text">
         <h2 data-reveal>Kaos berat. Potongan lurus. Satu warna.</h2>
         <p class="mt" data-reveal style="--delay:60ms">
-          The Core Anthem dibuat dari katun combed 24s–30s. Cukup tebal untuk jatuh dengan
+          Seluruh koleksi BSNG. dibuat dari katun combed 24s. Cukup tebal untuk jatuh dengan
           benar, cukup dingin untuk dipakai seharian di iklim ini.
         </p>
         <p data-reveal style="--delay:120ms">
-          Logo dicetak besar di dada dengan tekstur noise, supaya sablon DTF tidak jadi bidang
-          kaku yang menempel di kulit. Di punggung, satu baris kecil: MAXIMUM NOISE.
+          Sablon DTF dengan finishing doff menjaga fleksibilitas kain tanpa membuat bidang kaku di kulit.
         </p>
         <div class="objek__spec">
           <SpecList items={specs} reveal />
         </div>
         <p class="mt" data-reveal style="--delay:180ms">
-          <a class="inline-link" href={`${base}chapter01/`} data-cursor="LIHAT">
-            Spesifikasi lengkap →
+          <a class="inline-link" href={`${base}panduan/`} data-cursor="LIHAT">
+            Lihat panduan ukuran & perawatan lengkap →
           </a>
         </p>
       </div>
@@ -254,8 +298,8 @@ const jsonLd = {
           <div class="zoom" data-reveal="wipe">
             <PhotoSlot
               ratio="1/1"
-              src={`${base}images/bsng-produk-belakang.jpg`}
-              alt="Kaos The Core Anthem tampak belakang, tulisan MAXIMUM NOISE. di bawah kerah"
+              src={`${base}images/katalog/core-anthem/belakang.jpg`}
+              alt="Kaos The Core Anthem tampak belakang, tulisan MAXIMUM NOISE."
               caption="FIG. 02 — BELAKANG"
               showCaption
             />
@@ -263,7 +307,7 @@ const jsonLd = {
           <div class="zoom" data-reveal="wipe" style="--delay:100ms">
             <PhotoSlot
               ratio="1/1"
-              src={`${base}images/bsng-detail-sablon.jpg`}
+              src={`${base}images/katalog/core-anthem/detail.jpg`}
               alt="Detail tekstur sablon DTF doff pada logo BSNG."
               caption="FIG. 03 — SABLON"
               showCaption
@@ -272,30 +316,8 @@ const jsonLd = {
         </div>
       </div>
     </div>
-  </Section>
 
-  <Section index="02" label="Posisi" id="posisi">
-    <div class="statement">
-      <h2 data-reveal="wipe">Bising bukan soal volume.</h2>
-      <div class="statement__body" data-stagger="90">
-        <p data-reveal>
-          <span class="hl">Semua orang bicara.</span> Sedikit yang mengatakan sesuatu.
-        </p>
-        <p data-reveal>
-          BSNG. dibuat untuk yang terakhir itu: yang memilih berpikir sebelum bicara, dan tetap
-          bicara setelahnya.
-        </p>
-        <p class="mt" data-reveal>
-          <a class="inline-link" href={`${base}manifesto/`} data-cursor="LIHAT">
-            Baca manifesto →
-          </a>
-        </p>
-      </div>
-    </div>
-  </Section>
-
-  <Section index="03" label="Cara kerja" id="cara-kerja">
-    <div class="steps-head">
+    <div class="steps-head" style="margin-top: var(--s8);">
       <h2 data-reveal>Dicetak setelah kamu pesan.</h2>
       <p class="steps-sub" data-reveal style="--delay:60ms">
         Tidak ada stok yang menunggu di gudang. Tidak ada sisa yang dibuang.
@@ -318,36 +340,23 @@ const jsonLd = {
     </ol>
   </Section>
 
-  <Section index="04" label="Ukuran" id="ukuran-ringkas">
-    <div class="size-cols">
-      <div class="size-cols__left">
-        <h2 data-reveal>Diukur dari kaos jadi.</h2>
-        <p class="mt" data-reveal style="--delay:60ms">
-          Lebar dada × panjang badan. Toleransi jahit 1–2 cm.
+  <!-- Section 04 / Manifesto & Penutup -->
+  <Section index="04" label="Manifesto" id="posisi">
+    <div class="statement">
+      <h2 data-reveal="wipe">Bising bukan soal volume.</h2>
+      <div class="statement__body" data-stagger="90">
+        <p data-reveal>
+          <span class="hl">Semua orang bicara.</span> Sedikit yang mengatakan sesuatu.
         </p>
-        <div class="mt-lg" data-reveal style="--delay:120ms">
-          <SizePicker active="M" />
-        </div>
-        <div class="mt-lg size-cols__table" data-reveal="wipe" style="--delay:160ms">
-          <SizeTable active="M" />
-        </div>
+        <p data-reveal>
+          BSNG. dibuat untuk yang terakhir itu: yang memilih berpikir sebelum bicara, dan tetap
+          bicara setelahnya.
+        </p>
         <p class="mt" data-reveal>
-          <a class="inline-link" href={`${base}chapter01/#ukuran`} data-cursor="LIHAT">
-            Tabel ukuran lengkap →
+          <a class="inline-link" href={`${base}manifesto/`} data-cursor="LIHAT">
+            Baca manifesto →
           </a>
         </p>
-      </div>
-
-      <div class="size-cols__right" data-stagger="0">
-        <div class="zoom" data-reveal="wipe" style="--delay:180ms">
-          <PhotoSlot
-            ratio="1/1"
-            src={`${base}images/bsng-chart-ukuran.jpg`}
-            alt="Panduan ukuran S–XXL, lebar dada dan panjang badan kaos jadi"
-            caption="FIG. 04 — PANDUAN UKURAN S–XXL"
-            showCaption
-          />
-        </div>
       </div>
     </div>
   </Section>
@@ -357,36 +366,21 @@ const jsonLd = {
       <div class="closing__copy">
         <div class="closing__head" data-reveal>
           <EqBars height={16} />
-          <h2>Chapter {SITE.chapter} tersedia.</h2>
+          <h2>Tiga drop tersedia.</h2>
         </div>
         <p class="mt" data-reveal style="--delay:60ms">Satu produk. Satu warna. Satu pesan.</p>
       </div>
       <div class="hero__actions closing__actions" data-reveal style="--delay:120ms">
+        <Button href={`${base}katalog/`} variant="primary" cursor="BUKA">
+          Lihat Katalog
+        </Button>
         {
           hasShopee ? (
-            <Button href={SITE.shopeeProductUrl} variant="primary" external cursor="BUKA">
+            <Button href={SITE.shopeeProductUrl} variant="ghost" external cursor="BUKA">
               Beli di Shopee
             </Button>
           ) : (
             <Button variant="ghost">Shopee — Segera dibuka.</Button>
-          )
-        }
-        {
-          hasTokopedia ? (
-            <Button href={SITE.tokopediaProductUrl} variant="ghost" external cursor="BUKA">
-              Beli di Tokopedia
-            </Button>
-          ) : (
-            <Button variant="ghost">Tokopedia · Segera dibuka.</Button>
-          )
-        }
-        {
-          hasTikTokShop ? (
-            <Button href={SITE.tiktokShopProductUrl} variant="ghost" external cursor="BUKA">
-              Beli di TikTok Shop
-            </Button>
-          ) : (
-            <Button variant="ghost">TikTok Shop · Segera dibuka.</Button>
           )
         }
         <Button href={contactLink} variant="ghost" external cursor="BUKA">
@@ -396,11 +390,10 @@ const jsonLd = {
     </div>
   </section>
 
-  <Marquee items={['MAXIMUM NOISE', 'BSNG.', SITE.priceLabel.toUpperCase(), 'CHAPTER 01']} duration={26} size="big" />
+  <Marquee items={['MAXIMUM NOISE', 'BSNG.', SITE.priceLabel.toUpperCase(), '3 DROPS LIVE']} duration={26} size="big" />
 </Base>
 
 <style>
-  /* ---- Hero ---- */
   .hero {
     padding-block: clamp(32px, 5vw, 64px) clamp(48px, 7vw, 88px);
   }
@@ -510,7 +503,6 @@ const jsonLd = {
     margin-inline-end: var(--s1);
   }
 
-  /* ---- Lookbook Hero (1:1 utuh tanpa crop) ---- */
   .hero__right {
     min-width: 0;
   }
@@ -546,7 +538,6 @@ const jsonLd = {
     0% {
       clip-path: inset(0 0 0 100%);
     }
-
     100% {
       clip-path: inset(0 0 0 0);
     }
@@ -633,10 +624,116 @@ const jsonLd = {
     color: var(--grey);
   }
 
+  .sec-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--s4);
+    margin-bottom: var(--s6);
+  }
+
+  .sec-sub {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    color: var(--grey);
+    margin-top: var(--s2);
+  }
+
+  .cat-preview-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s6);
+  }
+
+  @media (min-width: 768px) {
+    .cat-preview-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .cat-preview-card {
+    background: var(--ink);
+    border: 1px solid var(--hairline);
+    padding: var(--s6);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.15s ease;
+  }
+
+  .cat-preview-card:hover {
+    border-color: var(--grey);
+  }
+
+  .cat-preview-card.is-disabled {
+    opacity: 0.7;
+  }
+
+  .cat-preview-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--s4);
+  }
+
+  .cat-preview-card__title {
+    font-family: var(--display);
+    font-size: 2rem;
+    margin-bottom: var(--s2);
+  }
+
+  .cat-preview-card__tagline {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    color: var(--grey);
+    margin-bottom: var(--s4);
+    text-transform: uppercase;
+  }
+
+  .cat-preview-card__desc {
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--grey);
+    margin-bottom: var(--s6);
+  }
+
+  .cat-preview-card__foot {
+    border-top: 1px solid var(--hairline);
+    padding-top: var(--s4);
+  }
+
+  .text-red {
+    color: var(--red);
+  }
+
+  .text-grey {
+    color: var(--grey);
+  }
+
+  .cat-grid-preview {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s6);
+  }
+
+  @media (min-width: 768px) {
+    .cat-grid-preview {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cat-grid-preview {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
   .objek h2,
   .statement h2,
-  .steps-head h2,
-  .size-cols h2 {
+  .steps-head h2 {
     text-wrap: balance;
     max-width: 24ch;
   }
@@ -645,11 +742,6 @@ const jsonLd = {
     margin-top: var(--s5);
   }
 
-  .mt-lg {
-    margin-top: var(--s6);
-  }
-
-  /* ---- 01 / Objek ---- */
   .objek {
     display: grid;
     gap: var(--s6);
@@ -682,7 +774,6 @@ const jsonLd = {
     }
   }
 
-  /* ---- 02 / Posisi ---- */
   .statement {
     display: grid;
     gap: var(--s6);
@@ -703,7 +794,6 @@ const jsonLd = {
     -webkit-box-decoration-break: clone;
   }
 
-  /* ---- 03 / Cara kerja ---- */
   .steps-head {
     display: grid;
     gap: var(--s3);
@@ -779,19 +869,6 @@ const jsonLd = {
     color: var(--grey);
   }
 
-  /* ---- 04 / Ukuran ---- */
-  .size-cols {
-    display: grid;
-    gap: var(--s6);
-    align-items: start;
-  }
-
-  .size-cols__left,
-  .size-cols__right {
-    min-width: 0;
-  }
-
-  /* ---- Closing ---- */
   .closing {
     border-top: 1px solid var(--hairline);
     padding-block: var(--section-y);
@@ -853,17 +930,6 @@ const jsonLd = {
     .statement {
       grid-template-columns: 1fr 1fr;
       gap: var(--s7);
-    }
-
-    .size-cols {
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: var(--s7);
-      align-items: start;
-    }
-
-    .size-cols__right {
-      position: sticky;
-      top: calc(var(--nav-h) + 32px);
     }
 
     .closing__inner {

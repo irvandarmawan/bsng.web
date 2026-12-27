@@ -1,0 +1,65 @@
+---
+interface Props {
+  items: { label: string; href?: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    {items.map((item, index) => {
+      const isLast = index === items.length - 1;
+      return (
+        <li class="breadcrumb__item">
+          {index > 0 && <span class="breadcrumb__sep" aria-hidden="true">/</span>}
+          {isLast ? (
+            <span class="breadcrumb__current" aria-current="page">{item.label}</span>
+          ) : (
+            <a href={item.href} class="breadcrumb__link">{item.label}</a>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+
+<style>
+  .breadcrumb {
+    padding: 1rem 0;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 2rem;
+  }
+  .breadcrumb__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .breadcrumb__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .breadcrumb__sep {
+    color: var(--grey);
+  }
+  .breadcrumb__link {
+    color: var(--grey);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .breadcrumb__link:hover {
+    color: var(--paper);
+  }
+  .breadcrumb__current {
+    color: var(--paper);
+  }
+</style>

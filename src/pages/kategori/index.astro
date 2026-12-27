@@ -1,0 +1,255 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Button from '../../components/Button.astro';
+import { CATEGORIES, getProductsByCategory } from '../../data/catalog';
+import { base } from '../../config/base';
+
+const terracewearProducts = getProductsByCategory('Terracewear');
+---
+
+<Base title="Kategori — BSNG." description="Kategori lini produk pergerakan BSNG.: Terracewear dan Sonic Riot.">
+  <Nav />
+
+  <main id="main">
+    <div class="wrap" style="padding-top: var(--s5);">
+      <Breadcrumb items={[
+        { label: 'Beranda', href: base },
+        { label: 'Kategori' }
+      ]} />
+    </div>
+
+    <header class="cat-header">
+      <div class="wrap">
+        <p class="label cat-header__eyebrow">ARSIP KATEGORI</p>
+        <h1 class="cat-header__title">Kategori BSNG.</h1>
+        <p class="cat-header__lead">Klasifikasi lini pergerakan berdasarkan kultur tribun, jalanan, dan kebisingan visual.</p>
+      </div>
+    </header>
+
+    <section class="sec cat-list-sec">
+      <div class="wrap cat-list">
+        {CATEGORIES.map((cat) => {
+          const prods = getProductsByCategory(cat.name);
+          const isComing = cat.status === 'COMING_SOON';
+          return (
+            <article class={`cat-card ${isComing ? 'cat-card--disabled' : ''}`}>
+              <div class="cat-card__media">
+                <img
+                  src={`${base}${cat.coverImage.replace(/^\//, '')}`}
+                  alt={cat.name}
+                  width="1344"
+                  height="756"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="cat-card__badge-row">
+                  <span class="label">{cat.code}</span>
+                  <span class={`label ${cat.status === 'ACTIVE' ? 'text-red' : 'text-grey'}`}>
+                    {cat.status === 'ACTIVE' ? 'AKTIF / 3 DROPS' : 'SEGERA HADIR'}
+                  </span>
+                </div>
+              </div>
+
+              <div class="cat-card__body">
+                <h2 class="cat-card__title">{cat.name}</h2>
+                <p class="cat-card__tagline">{cat.tagline}</p>
+                <p class="cat-card__desc">{cat.description}</p>
+
+                {!isComing && prods.length > 0 && (
+                  <div class="cat-card__items">
+                    <span class="label">Produk dalam kategori ini:</span>
+                    <ul class="cat-card__sublinks">
+                      {prods.map((p) => (
+                        <li>
+                          <a href={`${base}katalog/${p.slug}/`}>
+                            {p.code} — {p.name} ({p.priceLabel})
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div class="cat-card__footer">
+                  {cat.status === 'ACTIVE' ? (
+                    <Button href={`${base}kategori/${cat.slug}/`} variant="primary">
+                      Buka {cat.name} →
+                    </Button>
+                  ) : (
+                    <span class="label text-grey">Segera dirilis untuk drop berikutnya</span>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Base>
+
+<style>
+  .cat-header {
+    padding-top: var(--s6);
+    padding-bottom: var(--s7);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .cat-header__eyebrow {
+    color: var(--grey);
+    margin-bottom: var(--s3);
+  }
+
+  .cat-header__title {
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 0.95;
+    margin-bottom: var(--s4);
+  }
+
+  .cat-header__lead {
+    font-family: var(--mono);
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.6;
+    color: var(--grey);
+    max-width: 60ch;
+  }
+
+  .sec {
+    padding-block: var(--s8);
+  }
+
+  .cat-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s8);
+  }
+
+  .cat-card {
+    background: var(--ink);
+    border: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 960px) {
+    .cat-card {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+
+  .cat-card--disabled {
+    opacity: 0.75;
+  }
+
+  .cat-card__media {
+    position: relative;
+    background: var(--ink);
+    border-bottom: 1px solid var(--hairline);
+    overflow: hidden;
+  }
+
+  @media (min-width: 960px) {
+    .cat-card__media {
+      border-bottom: 0;
+      border-right: 1px solid var(--hairline);
+    }
+  }
+
+  .cat-card__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    aspect-ratio: 16/9;
+  }
+
+  .cat-card__badge-row {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--s4);
+    background: rgba(10, 10, 10, 0.85);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .text-red {
+    color: var(--red);
+  }
+
+  .text-grey {
+    color: var(--grey);
+  }
+
+  .cat-card__body {
+    padding: var(--s7);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .cat-card__title {
+    font-family: var(--display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.05;
+    margin-bottom: var(--s3);
+  }
+
+  .cat-card__tagline {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    color: var(--grey);
+    margin-bottom: var(--s4);
+    text-transform: uppercase;
+  }
+
+  .cat-card__desc {
+    font-family: var(--mono);
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: var(--grey);
+    margin-bottom: var(--s6);
+  }
+
+  .cat-card__items {
+    border-top: 1px solid var(--hairline);
+    padding-top: var(--s5);
+    margin-bottom: var(--s6);
+  }
+
+  .cat-card__sublinks {
+    list-style: none;
+    padding: 0;
+    margin: var(--s3) 0 0;
+    display: grid;
+    gap: var(--s2);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+  }
+
+  .cat-card__sublinks a {
+    color: var(--paper);
+    text-decoration: underline;
+    transition: color 0.15s ease;
+  }
+
+  .cat-card__sublinks a:hover {
+    color: var(--red);
+  }
+
+  .cat-card__footer {
+    border-top: 1px solid var(--hairline);
+    padding-top: var(--s5);
+    margin-top: auto;
+  }
+</style>

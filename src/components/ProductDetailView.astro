@@ -1,0 +1,548 @@
+---
+import type { CatalogProduct } from '../data/catalog';
+import { base } from '../config/base';
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Footer from './Footer.astro';
+import Button from './Button.astro';
+import PhotoSlot from './PhotoSlot.astro';
+import SpecList from './SpecList.astro';
+import SizeTable from './SizeTable.astro';
+import SizePicker from './SizePicker.astro';
+import CatalogCard from './CatalogCard.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import { contactLink, hasShopee, hasTokopedia, hasTikTokShop } from '../config/site';
+
+interface Props {
+  product: CatalogProduct;
+  related: CatalogProduct[];
+}
+
+const { product, related } = Astro.props;
+
+const pageTitle = `${product.name} — Spesifikasi & Detail | BSNG.`;
+const metaDesc = `${product.description} Harga ${product.priceLabel}. Dibuat di Indonesia.`;
+
+const specs = [
+  { label: 'KODE', value: product.code },
+  { label: 'KATEGORI', value: product.category },
+  { label: 'BAHAN', value: product.material },
+  { label: 'POTONGAN', value: product.fit },
+  { label: 'WARNA', value: product.color },
+  { label: 'SABLON', value: product.printFinish },
+  { label: 'PRODUKSI', value: product.production },
+  { label: 'HARGA', value: product.priceLabel },
+];
+
+const shopeeTarget = product.shopeeUrl || '#';
+const tokopediaTarget = product.tokopediaUrl || '#';
+const tiktokShopTarget = product.tiktokShopUrl || '#';
+const catSlug = product.category.toLowerCase().replace(/\s+/g, '-');
+---
+
+<Base title={pageTitle} description={metaDesc}>
+  <Nav />
+
+  <main id="main">
+    <div class="wrap" style="padding-top: var(--s5);">
+      <Breadcrumb items={[
+        { label: 'Beranda', href: base },
+        { label: 'Kategori', href: `${base}kategori/` },
+        { label: product.category, href: `${base}kategori/${catSlug}/` },
+        { label: product.name }
+      ]} />
+    </div>
+
+    <!-- Header Produk -->
+    <header class="prod-header">
+      <div class="wrap">
+        <p class="label prod-header__eyebrow">CHAPTER 01 / {product.code}</p>
+        <h1 class="prod-header__title">{product.name}</h1>
+        <p class="prod-header__lead">{product.description} {product.priceLabel}.</p>
+      </div>
+    </header>
+
+    <!-- Utama: Galeri & Panel Pembelian -->
+    <section class="prod-grid-sec">
+      <div class="wrap prod-grid">
+        <!-- Galeri Foto -->
+        <div class="prod-gallery">
+          {product.images.map((img) => (
+            <div class="prod-gallery__item" data-lightbox>
+              <PhotoSlot
+                src={img.src}
+                alt={img.alt}
+                ratio={img.ratio}
+                caption={img.caption}
+                showCaption={true}
+              />
+            </div>
+          ))}
+        </div>
+
+        <!-- Panel Kanan / Sticky -->
+        <div class="prod-panel">
+          <div class="prod-panel__box">
+            <div class="prod-panel__top">
+              <span class="label">STATUS</span>
+              <span class="label text-red">MADE TO ORDER</span>
+            </div>
+
+            <div class="prod-panel__price-row">
+              <span class="prod-panel__price">{product.priceLabel}</span>
+              <span class="label prod-panel__meta">1–2 HARI KERJA</span>
+            </div>
+
+            <p class="prod-panel__tagline">{product.tagline}</p>
+            <p class="prod-panel__desc">{product.lead}</p>
+
+            <div class="prod-panel__actions">
+              {product.isDirectProductLink ? (
+                hasShopee ? (
+                  <Button href={shopeeTarget} variant="primary" size="lg" external>
+                    BELI DI SHOPEE
+                  </Button>
+                ) : (
+                  <Button href="#" variant="ghost" size="lg" disabled>
+                    Segera dibuka
+                  </Button>
+                )
+              ) : (
+                <Button href={product.shopeeUrl} variant="primary" size="lg" external>
+                  BELI DI TOKO SHOPEE
+                </Button>
+              )}
+
+              {hasTokopedia && (
+                <Button href={tokopediaTarget} variant="ghost" size="md" external>
+                  TOKOPEDIA
+                </Button>
+              )}
+              {hasTikTokShop && (
+                <Button href={tiktokShopTarget} variant="ghost" size="md" external>
+                  TIKTOK SHOP
+                </Button>
+              )}
+
+              <Button href={contactLink} variant="ghost" size="md" external>
+                TANYA UKURAN (DM IG)
+              </Button>
+            </div>
+
+            <div class="prod-panel__divider"></div>
+
+            <div class="prod-panel__note-block">
+              <span class="label">SABLON DEPAN</span>
+              <p class="prod-panel__note-text">{product.frontNote}</p>
+            </div>
+
+            <div class="prod-panel__note-block">
+              <span class="label">SABLON BELAKANG</span>
+              <p class="prod-panel__note-text">{product.backNote}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spesifikasi Lengkap -->
+    <section class="sec spec-section">
+      <div class="wrap">
+        <header class="sec__header">
+          <span class="label">01 / SPESIFIKASI</span>
+          <h2>Detail Teknis</h2>
+        </header>
+        <SpecList items={specs} />
+      </div>
+    </section>
+
+    <!-- Tabel Ukuran -->
+    <section class="sec size-section" id="ukuran">
+      <div class="wrap">
+        <header class="sec__header">
+          <span class="label">02 / UKURAN</span>
+          <h2>Panduan Ukuran S–XXL</h2>
+          <p class="sec__sub">
+            Lebar dada × panjang badan. Toleransi jahit 1–2 cm. 
+            <a href={`${base}panduan/`} class="sec__guide-link">Lihat Panduan Ukuran & Perawatan Lengkap →</a>
+          </p>
+        </header>
+
+        <div class="size-layout">
+          <div class="size-layout__table">
+            <SizeTable />
+          </div>
+          <div class="size-layout__pick">
+            <SizePicker />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Perawatan & Pengiriman -->
+    <section class="sec care-section">
+      <div class="wrap care-grid">
+        <div class="care-col">
+          <span class="label">03 / PERAWATAN</span>
+          <h3>Cara Merawat Kaos</h3>
+          <p>Cuci air dingin, balik bagian dalam ke luar. Jangan pakai pemutih. Setrika dari sisi dalam, hindari menekan langsung area sablon.</p>
+          <p>Sablon DTF tahan lama kalau tidak digosok panas dan tidak dikeringkan dengan mesin bersuhu tinggi.</p>
+        </div>
+        <div class="care-col">
+          <span class="label">04 / PENGIRIMAN</span>
+          <h3>Made to Order</h3>
+          <p>Dikirim dari Indonesia. Produksi 1–2 hari kerja, lalu pengiriman sesuai layanan yang dipilih di Shopee.</p>
+          <p>Tidak melayani tukar ukuran karena sistem made-to-order. Pastikan cek tabel ukuran sebelum memesan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Singkat -->
+    <section class="sec faq-section">
+      <div class="wrap">
+        <header class="sec__header">
+          <span class="label">05 / FAQ</span>
+          <h2>Pertanyaan Umum</h2>
+        </header>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-question">Apakah ready stock?</summary>
+            <p class="faq-answer">Tidak. Semua dicetak setelah pesanan masuk.</p>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">Berapa lama sampai?</summary>
+            <p class="faq-answer">1–2 hari kerja untuk produksi, ditambah waktu kirim sesuai layanan di Shopee.</p>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">Bisa tukar ukuran?</summary>
+            <p class="faq-answer">Tidak bisa. Semua kaos dicetak made-to-order sesuai pesanan, pastikan cek tabel ukuran sebelum checkout.</p>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">Apakah mengecil setelah dicuci?</summary>
+            <p class="faq-answer">Combed 24s menyusut minimal bila dicuci air dingin dan tidak dikeringkan dengan mesin panas.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Koleksi Lainnya -->
+    {related.length > 0 && (
+      <section class="sec related-section">
+        <div class="wrap">
+          <header class="sec__header">
+            <span class="label">06 / KOLEKSI LAINNYA</span>
+            <h2>Eksplorasi Chapter 01</h2>
+          </header>
+          <div class="related-grid">
+            {related.map((item) => (
+              <CatalogCard product={item} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Footer Navigasi Balik -->
+    <footer class="prod-footer">
+      <div class="wrap prod-footer__inner">
+        <span class="label">BSNG. — {product.code}</span>
+        <Button href={`${base}katalog/`} variant="ghost" size="sm">
+          ← KEMBALI KE KATALOG
+        </Button>
+      </div>
+    </footer>
+  </main>
+
+  <Footer />
+</Base>
+
+<!-- Schema.org JSON-LD Product -->
+<script type="application/ld+json" set:html={JSON.stringify({
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": product.name,
+  "image": product.images.map(img => `${base}${img.src}`),
+  "description": product.description,
+  "sku": product.code,
+  "brand": {
+    "@type": "Brand",
+    "name": "BSNG."
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": product.shopeeUrl || base,
+    "priceCurrency": "IDR",
+    "price": product.price,
+    "availability": "https://schema.org/MadeToOrder"
+  }
+})} />
+
+<style>
+  .prod-header {
+    padding-top: var(--s6);
+    padding-bottom: var(--s6);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .prod-header__eyebrow {
+    color: var(--grey);
+    margin-bottom: var(--s3);
+  }
+
+  .prod-header__title {
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: 0;
+    margin-bottom: var(--s4);
+  }
+
+  .prod-header__lead {
+    font-family: var(--mono);
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.6;
+    color: var(--grey);
+    max-width: 60ch;
+  }
+
+  .prod-grid-sec {
+    padding-block: var(--s8);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .prod-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s8);
+  }
+
+  @media (min-width: 960px) {
+    .prod-grid {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .prod-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s6);
+  }
+
+  .prod-panel {
+    position: sticky;
+    top: calc(var(--s8) + 20px);
+  }
+
+  .prod-panel__box {
+    background: var(--ink);
+    border: 1px solid var(--hairline);
+    padding: var(--s6);
+  }
+
+  .prod-panel__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--s4);
+  }
+
+  .text-red {
+    color: var(--red);
+  }
+
+  .prod-panel__price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--hairline);
+    padding-bottom: var(--s5);
+    margin-bottom: var(--s6);
+  }
+
+  .prod-panel__price {
+    font-family: var(--display);
+    font-size: 2.5rem;
+    line-height: 1;
+    color: var(--paper);
+  }
+
+  .prod-panel__meta {
+    color: var(--grey);
+  }
+
+  .prod-panel__tagline {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    color: var(--grey);
+    margin-bottom: var(--s3);
+  }
+
+  .prod-panel__desc {
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--paper);
+    margin-bottom: var(--s6);
+  }
+
+  .prod-panel__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    margin-bottom: var(--s6);
+  }
+
+  .prod-panel__divider {
+    height: 1px;
+    background: var(--hairline);
+    margin-bottom: var(--s6);
+  }
+
+  .prod-panel__note-block {
+    margin-bottom: var(--s5);
+  }
+
+  .prod-panel__note-block:last-child {
+    margin-bottom: 0;
+  }
+
+  .prod-panel__note-text {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--grey);
+    margin-top: var(--s2);
+  }
+
+  .sec {
+    padding-block: var(--s8);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .sec__header {
+    margin-bottom: var(--s6);
+  }
+
+  .sec__header h2 {
+    font-family: var(--display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.05;
+    margin-top: var(--s2);
+  }
+
+  .sec__sub {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    color: var(--grey);
+    margin-top: var(--s2);
+  }
+
+  .sec__guide-link {
+    color: var(--paper);
+    text-decoration: underline;
+    margin-left: 0.5rem;
+  }
+
+  .sec__guide-link:hover {
+    color: var(--red);
+  }
+
+  .size-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s8);
+  }
+
+  @media (min-width: 960px) {
+    .size-layout {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .care-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s8);
+  }
+
+  @media (min-width: 768px) {
+    .care-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .care-col h3 {
+    font-family: var(--display);
+    font-size: 1.75rem;
+    margin-block: var(--s3);
+  }
+
+  .care-col p {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--grey);
+    margin-bottom: var(--s4);
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--hairline);
+    padding-block: var(--s5);
+  }
+
+  .faq-question {
+    font-family: var(--display);
+    font-size: 1.35rem;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .faq-question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-answer {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--grey);
+    margin-top: var(--s3);
+    max-width: 70ch;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s6);
+  }
+
+  @media (min-width: 768px) {
+    .related-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .prod-footer {
+    padding-block: var(--s6);
+    background: var(--ink);
+  }
+
+  .prod-footer__inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+</style>

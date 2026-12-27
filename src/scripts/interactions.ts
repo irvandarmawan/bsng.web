@@ -42,7 +42,6 @@ function bootPreloader() {
 
   const tick = (now: number) => {
     const elapsed = now - start;
-    // Naik cepat di 80% durasi, lalu merangkak ke 100 di 750ms.
     const progress = Math.min(1, elapsed / PRELOADER_MIN);
     value = progress < 0.8 ? progress / 0.8 * 82 : 82 + (progress - 0.8) / 0.2 * 18;
     paint();
@@ -69,7 +68,6 @@ function bootPreloader() {
     return;
   }
 
-  // Foto hero jangan ditunggu: batas keras tetap 750ms.
   requestAnimationFrame(tick);
 }
 
@@ -108,10 +106,8 @@ function bootReveal() {
     return;
   }
 
-  // Aktifkan mode animasi hanya setelah JS siap agar konten tidak pernah terjebak tersembunyi.
   document.documentElement.classList.add('js-reveal');
 
-  // Stagger otomatis: elemen di dalam [data-stagger] diberi --delay berurutan.
   $$('[data-stagger]').forEach((group) => {
     const step = Number(group.getAttribute('data-stagger')) || 70;
     $$<HTMLElement>('[data-reveal], [data-reveal-line]', group).forEach((el, i) => {
@@ -125,7 +121,6 @@ function bootReveal() {
     el.classList.add('is-in');
   };
 
-  // Segera tampilkan elemen yang sudah berada di atas atau di dalam viewport awal.
   const sweep = () => {
     const limit = window.innerHeight * 0.98;
     nodes.forEach((n) => {
@@ -150,7 +145,6 @@ function bootReveal() {
 
   nodes.forEach((n) => io.observe(n));
 
-  // Pengaman tambahan saat scroll & timeout agar tidak ada gambar/elemen tertinggal tersembunyi.
   window.addEventListener('scroll', sweep, { passive: true });
   window.setTimeout(() => {
     nodes.forEach(reveal);
@@ -186,7 +180,6 @@ function bootCursor() {
   let raf = 0;
 
   const render = () => {
-    // Lerp halus untuk kotak; titik mengikuti posisi target agar tidak tertinggal.
     x += (tx - x) * 0.22;
     y += (ty - y) * 0.22;
     node.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
@@ -238,14 +231,12 @@ function bootCursor() {
     label.textContent = active ? (target?.dataset.cursor || 'BUKA') : '';
   };
 
-  // Delegasi: elemen bisa muncul belakangan (drawer, lightbox).
   document.addEventListener('pointerover', (e) => setActive(e.target as Element));
   document.addEventListener('pointerout', (e) => {
     const to = (e as PointerEvent).relatedTarget as Element | null;
     if (!to || !to.closest?.('[data-cursor]')) setActive(null);
   });
 
-  // `cursor: none` berlaku setelah kelas terpasang
   kick();
 }
 
@@ -287,7 +278,6 @@ function bootDrawer() {
     if (e.key === 'Escape') close();
   });
 
-  // Di layar ≥ 640px drawer disembunyikan lewat CSS; bersihkan state body.
   window.addEventListener('resize', () => {
     if (window.innerWidth >= 640 && drawer.classList.contains('is-open')) close();
   });
@@ -326,7 +316,6 @@ function bootLookbook() {
   let timer = 0;
   let locked = false;
 
-  // Pramuat semua bingkai supaya transisi wipe tidak menunggu jaringan.
   frames.forEach((f) => {
     const pre = new Image();
     pre.src = f.src;
@@ -341,7 +330,6 @@ function bootLookbook() {
 
     if (animate && !reducedMotion()) {
       img.classList.remove('is-swap');
-      // Reflow paksa agar animasi clip-path bisa diputar ulang.
       void img.offsetWidth;
       img.classList.add('is-swap');
     } else {
@@ -349,7 +337,6 @@ function bootLookbook() {
     }
 
     if (cap) cap.textContent = data.caption;
-    // Hanya perubahan yang dipicu pengguna yang diumumkan ke pembaca layar.
     if (cap) {
       if (announce) cap.setAttribute('aria-live', 'polite');
       else cap.removeAttribute('aria-live');
@@ -392,11 +379,9 @@ function bootLookbook() {
     });
   });
 
-  // Hover/fokus pada bingkai menghentikan rotasi supaya pembaca bisa melihat.
   frame.addEventListener('pointerenter', stop);
   root.addEventListener('focusin', stop);
 
-  // Hormati tab yang tersembunyi (hemat siklus saat pindah tab browser).
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (timer) {
@@ -410,6 +395,87 @@ function bootLookbook() {
 
   paint(0, false);
   start();
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4b. Catalog Filter, Search & Sort (/katalog/)                              */
+/* -------------------------------------------------------------------------- */
+
+function bootCatalogFilter() {
+  const root = $<HTMLElement>('[data-catalog-filter-root]');
+  if (!root) return;
+
+  const buttons = $$<HTMLButtonElement>('[data-filter-btn]', root);
+  const items = $$<HTMLElement>('[data-filter-item]', root);
+  const searchInput = $<HTMLInputElement>('[data-catalog-search]', root);
+  const sortSelect = $<HTMLSelectElement>('[data-catalog-sort]', root);
+  const emptyNotice = $<HTMLElement>('[data-catalog-empty]', root);
+  const gridContainer = $<HTMLElement>('.cat-grid', root);
+
+  if (!items.length) return;
+
+  let activeCategory = 'semua';
+  let searchQuery = '';
+  let sortMode = 'drop';
+
+  const applyFilterAndSort = () => {
+    let visibleCount = 0;
+
+    const filtered = items.filter((item) => {
+      const itemCat = item.dataset.category || '';
+      const itemName = item.dataset.name || '';
+      const matchCat = activeCategory === 'semua' || itemCat.toLowerCase() === activeCategory.toLowerCase();
+      const matchSearch = !searchQuery || itemName.includes(searchQuery.toLowerCase());
+      const match = matchCat && matchSearch;
+
+      item.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+      return match;
+    });
+
+    if (gridContainer) {
+      // Sorting
+      const sorted = [...filtered].sort((a, b) => {
+        const orderA = Number(a.dataset.order) || 0;
+        const orderB = Number(b.dataset.order) || 0;
+        const nameA = a.dataset.name || '';
+        const nameB = b.dataset.name || '';
+
+        if (sortMode === 'name') {
+          return nameA.localeCompare(nameB);
+        } else if (sortMode === 'newest') {
+          return orderB - orderA;
+        } else {
+          // default 'drop'
+          return orderA - orderB;
+        }
+      });
+
+      sorted.forEach((el) => gridContainer.appendChild(el));
+    }
+
+    if (emptyNotice) {
+      emptyNotice.hidden = visibleCount > 0;
+    }
+  };
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.filterBtn || 'semua';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      applyFilterAndSort();
+    });
+  });
+
+  searchInput?.addEventListener('input', () => {
+    searchQuery = searchInput.value.trim();
+    applyFilterAndSort();
+  });
+
+  sortSelect?.addEventListener('change', () => {
+    sortMode = sortSelect.value;
+    applyFilterAndSort();
+  });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -457,7 +523,6 @@ function bootSizeSelector() {
       btn.addEventListener('click', () => select(btn.dataset.sizeBtn || 'M'));
     });
 
-    // Hormati tautan `#ukuran?size=L` atau penyorotan baris via klik tabel.
     rows.forEach((row) => {
       row.addEventListener('click', () => {
         const size = row.dataset.sizeRow;
@@ -595,7 +660,6 @@ function bootAccordion() {
 /* -------------------------------------------------------------------------- */
 
 function bootKeyNav() {
-  // Jaga fokus keyboard tetap terlihat saat drawer ditutup via ESC.
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const open = $('.drawer.is-open [data-menu-toggle]');
@@ -612,11 +676,9 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice?: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
-// Disimpan di modul supaya event yang datang sebelum boot tidak hilang.
 let deferredPrompt: BeforeInstallPromptEvent | null = null;
 
 function initPwa() {
-  // 1. Daftarkan service worker (root scope, situs brand ada di "/").
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
@@ -625,7 +687,6 @@ function initPwa() {
     });
   }
 
-  // 2. Tombol install di footer: muncul hanya kalau browser mengizinkan.
   const buttons = $$<HTMLButtonElement>('[data-pwa-install]');
 
   const reveal = (show: boolean) => {
@@ -665,7 +726,6 @@ function initPwa() {
     reveal(false);
   });
 
-  // Sudah terpasang (dibuka sebagai app): tidak perlu tombolnya.
   if (window.matchMedia('(display-mode: standalone)').matches) reveal(false);
 }
 
@@ -684,6 +744,7 @@ export function boot() {
     bootReveal,
     bootDrawer,
     bootLookbook,
+    bootCatalogFilter,
     bootSizeSelector,
     bootLightbox,
     bootAccordion,

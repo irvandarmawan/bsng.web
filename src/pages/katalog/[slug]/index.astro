@@ -1,0 +1,23 @@
+---
+import { CATALOG, type CatalogProduct } from '../../../data/catalog';
+import ProductDetailView from '../../../components/ProductDetailView.astro';
+
+export function getStaticPaths() {
+  return CATALOG.map((product) => {
+    const related = CATALOG.filter((p) => p.slug !== product.slug);
+    return {
+      params: { slug: product.slug },
+      props: { product, related },
+    };
+  });
+}
+
+interface Props {
+  product: CatalogProduct;
+  related: CatalogProduct[];
+}
+
+const { product, related } = Astro.props;
+---
+
+<ProductDetailView product={product} related={related} />

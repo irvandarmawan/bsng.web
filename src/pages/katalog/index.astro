@@ -1,0 +1,285 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import CatalogCard from '../../components/CatalogCard.astro';
+import { CATALOG } from '../../data/catalog';
+import { base } from '../../config/base';
+
+const totalCount = CATALOG.length;
+const categoryCounts: Record<string, number> = {};
+CATALOG.forEach((p) => {
+  categoryCounts[p.category] = (categoryCounts[p.category] || 0) + 1;
+});
+const categories = Object.keys(categoryCounts);
+---
+
+<Base
+  title="Katalog Lengkap — BSNG."
+  description="Koleksi lengkap pakaian pergerakan BSNG.: The Core Anthem, Ultras Massimo Rumore, dan Punk Rock. Made to order, combed 24s, sablon DTF doff."
+>
+  <Nav />
+
+  <main id="main" data-catalog-filter-root>
+    <div class="wrap" style="padding-top: var(--s5);">
+      <Breadcrumb items={[
+        { label: 'Beranda', href: base },
+        { label: 'Katalog' }
+      ]} />
+    </div>
+
+    <!-- Header Katalog -->
+    <header class="cat-header">
+      <div class="wrap">
+        <p class="label cat-header__eyebrow">ARSIP KOLEKSI / 3 DROPS</p>
+        <h1 class="cat-header__title">Katalog BSNG.</h1>
+        <p class="cat-header__lead">
+          Pakaian pergerakan. Dicetak satu per satu setelah pesanan masuk. Tanpa sisa gudang.
+        </p>
+
+        <div class="cat-controls">
+          <!-- Filter Kategori -->
+          <div class="cat-filters" role="tablist" aria-label="Filter Kategori">
+            <button
+              type="button"
+              class="cat-filter-btn label"
+              data-filter-btn="semua"
+              aria-pressed="true"
+              role="tab"
+            >
+              Semua ({totalCount})
+            </button>
+            {categories.map((cat) => (
+              <button
+                type="button"
+                class="cat-filter-btn label"
+                data-filter-btn={cat}
+                aria-pressed="false"
+                role="tab"
+              >
+                {cat} ({categoryCounts[cat]})
+              </button>
+            ))}
+          </div>
+
+          <!-- Sortir & Pencarian -->
+          <div class="cat-search-sort">
+            <input
+              type="search"
+              data-catalog-search
+              placeholder="Cari nama atau kode..."
+              aria-label="Cari produk"
+              class="cat-search-input label"
+            />
+            <select data-catalog-sort aria-label="Urutkan produk" class="cat-sort-select label">
+              <option value="drop">Urut: Drop 01–03</option>
+              <option value="newest">Urut: Drop Terbaru</option>
+              <option value="name">Urut: Nama A–Z</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Grid Produk -->
+    <section class="sec cat-grid-sec">
+      <div class="wrap">
+        <div class="cat-grid">
+          {CATALOG.map((product, index) => (
+            <div
+              data-filter-item
+              data-category={product.category}
+              data-order={index + 1}
+              data-name={product.name.toLowerCase()}
+            >
+              <CatalogCard product={product} />
+            </div>
+          ))}
+        </div>
+
+        <div class="cat-empty" data-catalog-empty hidden>
+          <p class="label">Tidak ada produk yang cocok dengan kriteria pencarian.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Banner Info Proses -->
+    <section class="sec info-sec">
+      <div class="wrap info-grid">
+        <div class="info-col">
+          <span class="label">01 / PRODUKSI</span>
+          <h3>Made to Order</h3>
+          <p>Setiap kaos dicetak setelah pesanan dikonfirmasi. 1–2 hari kerja untuk proses cetak presisi.</p>
+        </div>
+        <div class="info-col">
+          <span class="label">02 / SPESIFIKASI</span>
+          <h3>Standard Combed</h3>
+          <p>Menggunakan katun combed 24s pilihan dengan regular fit dan sablon DTF finishing doff.</p>
+        </div>
+        <div class="info-col">
+          <span class="label">03 / TRANSAKSI</span>
+          <h3>Resmi di Shopee</h3>
+          <p>Seluruh transaksi diamankan melalui platform resmi Shopee untuk jaminan pengiriman terpercaya.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Base>
+
+<style>
+  .cat-header {
+    padding-top: var(--s6);
+    padding-bottom: var(--s7);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .cat-header__eyebrow {
+    color: var(--grey);
+    margin-bottom: var(--s3);
+  }
+
+  .cat-header__title {
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 0.95;
+    margin-bottom: var(--s4);
+  }
+
+  .cat-header__lead {
+    font-family: var(--mono);
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.6;
+    color: var(--grey);
+    max-width: 60ch;
+    margin-bottom: var(--s6);
+  }
+
+  .cat-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    border-top: 1px solid var(--hairline);
+    padding-top: var(--s5);
+  }
+
+  @media (min-width: 960px) {
+    .cat-controls {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  .cat-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+  }
+
+  .cat-filter-btn {
+    padding: 10px 16px;
+    background: transparent;
+    border: 1px solid var(--hairline);
+    color: var(--grey);
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+
+  .cat-filter-btn:hover {
+    color: var(--paper);
+    border-color: var(--grey);
+  }
+
+  .cat-filter-btn[aria-pressed='true'] {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--ink);
+  }
+
+  .cat-search-sort {
+    display: flex;
+    gap: var(--s3);
+    flex-wrap: wrap;
+  }
+
+  .cat-search-input,
+  .cat-sort-select {
+    padding: 10px 14px;
+    background: var(--ink);
+    border: 1px solid var(--hairline);
+    color: var(--paper);
+    font-family: var(--mono);
+    font-size: var(--t-label);
+  }
+
+  .cat-search-input::placeholder {
+    color: var(--grey);
+  }
+
+  .cat-search-input:focus,
+  .cat-sort-select:focus {
+    border-color: var(--paper);
+    outline: none;
+  }
+
+  .sec {
+    padding-block: var(--s8);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s6);
+  }
+
+  @media (min-width: 768px) {
+    .cat-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cat-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .cat-empty {
+    padding: var(--s8) 0;
+    text-align: center;
+    color: var(--grey);
+  }
+
+  .cat-empty[hidden] {
+    display: none;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s8);
+  }
+
+  @media (min-width: 768px) {
+    .info-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .info-col h3 {
+    font-family: var(--display);
+    font-size: 1.75rem;
+    margin-block: var(--s3);
+  }
+
+  .info-col p {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--grey);
+  }
+</style>

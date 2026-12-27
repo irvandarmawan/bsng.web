@@ -3,15 +3,16 @@ import Wordmark from './Wordmark.astro';
 import Button from './Button.astro';
 import EqBars from './EqBars.astro';
 import { SITE, hasShopee } from '../config/site';
-
 import { base } from '../config/base';
 
 const path = Astro.url.pathname;
-const isActive = (href: string) => path.startsWith(href);
+const isActive = (href: string) => path.startsWith(href) && (href !== `${base}` || path === `${base}`);
 
 const navLinks = [
-  { label: 'Chapter 01', href: `${base}chapter01/`, n: '01' },
-  { label: 'Manifesto', href: `${base}manifesto/`, n: '02' },
+  { label: 'Kategori', href: `${base}kategori/`, n: '01' },
+  { label: 'Katalog', href: `${base}katalog/`, n: '02' },
+  { label: 'Panduan', href: `${base}panduan/`, n: '03' },
+  { label: 'Manifesto', href: `${base}manifesto/`, n: '04' },
 ];
 ---
 
@@ -23,7 +24,7 @@ const navLinks = [
 
     <div class="nav__status" aria-hidden="true">
       <EqBars height={12} />
-      <span class="nav__live">CH.01 <span class="nav__slash">//</span> LIVE</span>
+      <span class="nav__live">03 DROPS <span class="nav__slash">//</span> LIVE</span>
       <span class="nav__pulse"></span>
     </div>
 
@@ -88,10 +89,14 @@ const navLinks = [
         <span>Beranda</span>
         <span class="drawer__n">00</span>
       </a>
+      <a class="drawer__link" href={`${base}chapter01/`} style={`--i:${navLinks.length + 1}`}>
+        <span>Chapter 01</span>
+        <span class="drawer__n">05</span>
+      </a>
     </nav>
 
     <div class="drawer__foot">
-      <p class="label">Chapter {SITE.chapter} · {SITE.product}</p>
+      <p class="label">3 Drops · Chapter {SITE.chapter} · {SITE.product}</p>
       {hasShopee && (
         <Button href={SITE.shopeeProductUrl} variant="primary" external cursor="BUKA">
           Beli di Shopee
@@ -124,7 +129,6 @@ const navLinks = [
     flex: none;
   }
 
-  /* Indikator status: hanya desktop */
   .nav__status {
     display: none;
     align-items: center;
@@ -155,13 +159,11 @@ const navLinks = [
     100% {
       opacity: 1;
     }
-
     50% {
       opacity: 0.25;
     }
   }
 
-  /* Mobile: nav dua baris — logo + tombol menu, tautan pindah ke drawer */
   .nav__inner {
     flex-wrap: wrap;
     height: auto;
@@ -239,7 +241,6 @@ const navLinks = [
     letter-spacing: 0.42em;
   }
 
-  /* Mobile sempit: kecilkan tombol beli agar muat satu baris dengan logo */
   @media (max-width: 360px) {
     .nav__cta :global(.btn) {
       height: 36px;
@@ -247,7 +248,6 @@ const navLinks = [
       font-size: 10px;
       letter-spacing: 0.1em;
     }
-
     .nav__toggle {
       padding-inline: 10px;
     }

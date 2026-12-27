@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Marquee from '../components/Marquee.astro';
 import EqBars from '../components/EqBars.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import { SITE } from '../config/site';
 
 import { base } from '../config/base';
@@ -10,17 +11,24 @@ const blocks = [
   'Kami tumbuh di ruang yang penuh suara. Notifikasi, opini, angka, janji. Semua orang bicara. Sedikit yang mengatakan sesuatu.',
   'BSNG. dibuat untuk yang terakhir itu.',
   'Kami tidak menjual pakaian. Kami menyediakan seragam untuk orang yang memilih berpikir sebelum bicara, dan tetap bicara setelahnya.',
-  'Satu produk. Satu warna. Satu pesan. Sisanya kebisingan.',
+  'Satu standar. Satu warna. Satu pesan. Sisanya kebisingan.',
 ];
 
-const band = ['SATU PRODUK', 'SATU WARNA', 'SATU PESAN', 'MAXIMUM NOISE'];
+const band = ['SATU STANDAR', 'SATU WARNA', 'SATU PESAN', 'MAXIMUM NOISE'];
 ---
 
 <Base
   title="Manifesto — BSNG."
-  description="Bising bukan soal volume. Pernyataan merek BSNG.: satu produk, satu warna, satu pesan."
+  description="Bising bukan soal volume. Pernyataan merek BSNG.: satu standar, satu warna, satu pesan."
 >
   <article class="manifesto">
+    <div class="wrap" style="margin-bottom: var(--s5);">
+      <Breadcrumb items={[
+        { label: 'Beranda', href: base },
+        { label: 'Manifesto' }
+      ]} />
+    </div>
+
     <div class="wrap">
       <p class="label manifesto__eyebrow" data-reveal>
         Manifesto
@@ -51,7 +59,7 @@ const band = ['SATU PRODUK', 'SATU WARNA', 'SATU PESAN', 'MAXIMUM NOISE'];
       <p class="signature" data-reveal="wipe-left" style="--delay:80ms">{SITE.tagline}</p>
 
       <p class="back" data-reveal>
-        <a class="inline-link" href={`${base}`} data-cursor="LIHAT">Lihat Chapter 01 →</a>
+        <a class="inline-link" href={`${base}katalog/`} data-cursor="LIHAT">Lihat Katalog →</a>
       </p>
     </div>
   </article>

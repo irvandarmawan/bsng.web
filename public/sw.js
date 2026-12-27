@@ -5,11 +5,15 @@
    - Lainnya   : Stale-While-Revalidate
    /dashboard/ sengaja dilewati: area internal, tidak boleh disajikan dari cache. */
 
-const CACHE_NAME = 'bsng-pwa-v1';
+const CACHE_NAME = 'bsng-pwa-v3';
 
 // Aset inti: cukup untuk membuka situs saat offline.
 const PRECACHE_URLS = [
   '/',
+  '/kategori/',
+  '/kategori/terracewear/',
+  '/katalog/',
+  '/panduan/',
   '/chapter01/',
   '/manifesto/',
   '/404.html',
@@ -46,7 +50,6 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(CACHE_NAME);
 
-      // Satu aset gagal (mis. 404) tidak boleh menggagalkan instalasi SW.
       await Promise.allSettled(
         PRECACHE_URLS.map(async (url) => {
           try {
@@ -88,8 +91,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
 
-  // Hanya GET same-origin. POST, request lintas origin, dan rangkaian partial
-  // dibiarkan lewat ke jaringan apa adanya.
   if (request.method !== 'GET') return;
   if (request.headers.has('range')) return;
 
@@ -98,7 +99,6 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (isBypassed(url.pathname)) return;
 
-  // 1. Navigasi halaman: Network-First.
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
@@ -130,7 +130,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Aset statis: Cache-First.
   if (isStaticAsset(url.pathname)) {
     event.respondWith(
       (async () => {
@@ -152,7 +151,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Sisanya: Stale-While-Revalidate.
   event.respondWith(
     (async () => {
       const cached = await caches.match(request);
@@ -168,7 +166,6 @@ self.addEventListener('fetch', (event) => {
         .catch(() => null);
 
       if (cached) {
-        // Perbarui di latar belakang, sajikan yang lama.
         event.waitUntil(network.then(() => {}).catch(() => {}));
         return cached;
       }
@@ -181,10 +178,6 @@ self.addEventListener('fetch', (event) => {
     })(),
   );
 });
-
-/* -------------------------------------------------------------------------- */
-/* message: izin update langsung dari halaman                                  */
-/* -------------------------------------------------------------------------- */
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {

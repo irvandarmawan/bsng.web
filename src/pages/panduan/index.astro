@@ -1,0 +1,339 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import SizeTable from '../../components/SizeTable.astro';
+import SizePicker from '../../components/SizePicker.astro';
+import PhotoSlot from '../../components/PhotoSlot.astro';
+import Button from '../../components/Button.astro';
+import { base } from '../../config/base';
+import { SITE } from '../../config/site';
+---
+
+<Base
+  title="Panduan Ukuran & Produksi — BSNG."
+  description="Panduan ukuran S–XXL, material 100% cotton combed 24s, sablon DTF doff, perawatan, dan alur made to order BSNG."
+>
+  <Nav />
+
+  <main id="main">
+    <div class="wrap" style="padding-top: var(--s5);">
+      <Breadcrumb items={[
+        { label: 'Beranda', href: base },
+        { label: 'Panduan' }
+      ]} />
+    </div>
+
+    <!-- Header Panduan -->
+    <header class="guide-header">
+      <div class="wrap">
+        <p class="label guide-header__eyebrow">DOKUMENTASI TEKNIS / PANDUAN</p>
+        <h1 class="guide-header__title">Panduan Ukuran & Produksi</h1>
+        <p class="guide-header__lead">
+          Informasi menyeluruh mengenai spesifikasi ukuran kaos jadi, material katun combed 24s, teknik sablon DTF doff, serta kebijakan made-to-order.
+        </p>
+      </div>
+    </header>
+
+    <!-- Bagian 01: Tabel Ukuran -->
+    <section class="sec" id="ukuran">
+      <div class="wrap">
+        <header class="sec__header">
+          <span class="label">01 / TABEL UKURAN (S–XXL)</span>
+          <h2>Ukuran dari Kaos Jadi</h2>
+          <p class="sec__sub">Lebar dada × panjang badan. Toleransi jahit 1–2 cm.</p>
+        </header>
+
+        <div class="size-layout">
+          <div class="size-layout__table">
+            <SizeTable />
+          </div>
+          <div class="size-layout__pick">
+            <SizePicker />
+          </div>
+        </div>
+
+        <div class="guide-chart-preview" style="margin-top: var(--s7);" data-lightbox>
+          <PhotoSlot
+            src="images/bsng-chart-ukuran.jpg"
+            alt="Grafik panduan ukuran kaos BSNG."
+            ratio="16/9"
+            caption="FIG. 01 — ILUSTRASI PENGUKURAN LEBAR DADA & PANJANG BADAN"
+            showCaption={true}
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 02: Material & Sablon -->
+    <section class="sec">
+      <div class="wrap material-grid">
+        <div class="material-col">
+          <span class="label">02 / MATERIAL & FIT</span>
+          <h3>100% Cotton Combed 24s</h3>
+          <p>
+            Dipilih dengan berat gramasi ideal (24s–30s). Cukup tebal untuk jatuh dengan benar di badan tanpa kaku, dan tetap sejuk di iklim tropis.
+          </p>
+          <p>
+            Potongan regular fit lurus, dirancang untuk kenyamanan pergerakan tanpa siluet slim yang membatasi.
+          </p>
+        </div>
+        <div class="material-col">
+          <span class="label">03 / FINISHING</span>
+          <h3>Sablon DTF Doff (Matte)</h3>
+          <p>
+            Menggunakan tinta DTF premium dengan finishing doff. Tidak meninggalkan lapisan plastik kaku yang mengkilap di atas kain.
+          </p>
+          <p>
+            Menyatu secara fleksibel dengan serat katun, tahan lama terhadap pencucian berulang.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 04: Alur Made-to-Order & Kebijakan -->
+    <section class="sec">
+      <div class="wrap">
+        <header class="sec__header">
+          <span class="label">04 / ALUR & KEBIJAKAN</span>
+          <h2>Made-to-Order & Perawatan</h2>
+        </header>
+
+        <div class="policy-grid">
+          <div class="policy-box">
+            <span class="label">PRODUKSI 1–2 HARI</span>
+            <h3>Sistem Cetak Sesuai Pesanan</h3>
+            <p>
+              Tidak ada stok menumpuk di gudang. Setiap pesanan yang masuk ke antrean langsung dicetak satu per satu dengan presisi tinggi dalam 1–2 hari kerja sebelum dikemas dan dikirim.
+            </p>
+          </div>
+          <div class="policy-box">
+            <span class="label">TIDAK ADA TUKAR UKURAN</span>
+            <h3>Kebijakan Ukuran</h3>
+            <p>
+              Karena seluruh produk dicetak khusus sesuai pesanan (made-to-order), kami tidak melayani penukaran ukuran. Mohon pastikan pemeriksaan teliti pada tabel ukuran sebelum checkout.
+            </p>
+          </div>
+          <div class="policy-box">
+            <span class="label">PERAWATAN KAIN</span>
+            <h3>Panduan Cuci & Setrika</h3>
+            <p>
+              Cuci dengan air dingin dan balik bagian dalam ke luar. Hindari pemutih. Setrika dari sisi dalam dan hindari penekanan langsung setrika panas di atas area sablon.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 05: FAQ -->
+    <section class="sec">
+      <div class="wrap">
+        <header class="sec__header">
+          <span class="label">05 / FAQ</span>
+          <h2>Pertanyaan Teknis</h2>
+        </header>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-question">Apakah ready stock?</summary>
+            <p class="faq-answer">Tidak. Semua kaos dicetak setelah pesanan masuk.</p>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">Berapa lama waktu pengerjaan?</summary>
+            <p class="faq-answer">1–2 hari kerja untuk produksi cetak, kemudian dikirim melalui kurir pilihan di Shopee.</p>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">Bisa tukar ukuran jika keliru?</summary>
+            <p class="faq-answer">Tidak bisa. Sistem made-to-order kami tidak menyediakan stok pengganti. Periksa tabel ukuran secara saksama.</p>
+          </details>
+          <details class="faq-item">
+            <summary class="faq-question">Apakah bahan menyusut?</summary>
+            <p class="faq-answer">Cotton combed menyusut minimal bila dicuci air dingin dan dikeringkan secara alami tanpa mesin bersuhu tinggi.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Penutup -->
+    <section class="sec nav-back-sec">
+      <div class="wrap nav-back-inner">
+        <span class="label">Siap Memesan?</span>
+        <div class="nav-back-btns">
+          <Button href={`${base}katalog/`} variant="primary">LIHAT KATALOG</Button>
+          <Button href={`${base}`} variant="ghost">KEMBALI KE BERANDA</Button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Base>
+
+<style>
+  .guide-header {
+    padding-top: var(--s6);
+    padding-bottom: var(--s7);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .guide-header__eyebrow {
+    color: var(--grey);
+    margin-bottom: var(--s3);
+  }
+
+  .guide-header__title {
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 0.95;
+    margin-bottom: var(--s4);
+  }
+
+  .guide-header__lead {
+    font-family: var(--mono);
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.6;
+    color: var(--grey);
+    max-width: 60ch;
+  }
+
+  .sec {
+    padding-block: var(--s8);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .sec__header {
+    margin-bottom: var(--s6);
+  }
+
+  .sec__header h2 {
+    font-family: var(--display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.05;
+    margin-top: var(--s2);
+  }
+
+  .sec__sub {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    color: var(--grey);
+    margin-top: var(--s2);
+  }
+
+  .size-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s8);
+  }
+
+  @media (min-width: 960px) {
+    .size-layout {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .material-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s8);
+  }
+
+  @media (min-width: 768px) {
+    .material-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .material-col h3 {
+    font-family: var(--display);
+    font-size: 1.75rem;
+    margin-block: var(--s3);
+  }
+
+  .material-col p {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--grey);
+    margin-bottom: var(--s4);
+  }
+
+  .policy-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s6);
+  }
+
+  @media (min-width: 768px) {
+    .policy-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .policy-box {
+    background: var(--ink);
+    border: 1px solid var(--hairline);
+    padding: var(--s6);
+  }
+
+  .policy-box h3 {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    margin-block: var(--s3);
+  }
+
+  .policy-box p {
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--grey);
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--hairline);
+    padding-block: var(--s5);
+  }
+
+  .faq-question {
+    font-family: var(--display);
+    font-size: 1.35rem;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .faq-question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-answer {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--grey);
+    margin-top: var(--s3);
+    max-width: 70ch;
+  }
+
+  .nav-back-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s4);
+  }
+
+  .nav-back-btns {
+    display: flex;
+    gap: var(--s3);
+  }
+</style>
