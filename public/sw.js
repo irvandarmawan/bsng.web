@@ -5,12 +5,13 @@
    - Lainnya   : Stale-While-Revalidate
    /dashboard/ sengaja dilewati: area internal, tidak boleh disajikan dari cache. */
 
-const CACHE_NAME = 'bsng-pwa-v5';
+const CACHE_NAME = 'bsng-pwa-v6';
 
 // Aset inti: cukup untuk membuka situs saat offline.
 const PRECACHE_URLS = [
   '/',
   '/kategori/',
+  '/kategori/core-series/',
   '/kategori/terracewear/',
   '/kategori/sonic-riot/',
   '/katalog/',

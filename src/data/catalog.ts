@@ -14,7 +14,7 @@ export interface CatalogProduct {
   slug: string;
   code: string;
   name: string;
-  category: 'Terracewear' | 'Sonic Riot';
+  category: 'Core Series' | 'Terracewear' | 'Sonic Riot';
   tagline: string;
   lead: string;
   description: string;
@@ -36,7 +36,7 @@ export interface CatalogProduct {
 
 export interface CatalogCategory {
   slug: string;
-  name: 'Terracewear' | 'Sonic Riot';
+  name: 'Core Series' | 'Terracewear' | 'Sonic Riot';
   code: string;
   tagline: string;
   description: string;
@@ -46,18 +46,27 @@ export interface CatalogCategory {
 
 export const CATEGORIES: CatalogCategory[] = [
   {
+    slug: 'core-series',
+    name: 'Core Series',
+    code: 'CAT-01',
+    tagline: 'MAXIMUM NOISE.',
+    description: 'Seri inti dan identitas dasar BSNG. Minimalis Rebel dalam potongan harian Combed 24s, regular fit, sablon DTF.',
+    status: 'ACTIVE',
+    coverImage: 'images/katalog/core-anthem/depan.jpg',
+  },
+  {
     slug: 'terracewear',
     name: 'Terracewear',
-    code: 'CAT-01',
+    code: 'CAT-02',
     tagline: 'TERRACE & STREET UNIFORM.',
-    description: 'Lini utama BSNG. yang berakar pada kultur tribun, jalanan, dan tipografi keras. Bahan Combed 24s, regular fit, sablon DTF.',
+    description: 'Lini BSNG. yang berakar pada kultur tribun, jalanan, dan tipografi keras. Bahan Combed 24s, regular fit, sablon DTF.',
     status: 'ACTIVE',
     coverImage: 'images/katalog/ultras-massimo-rumore/banner.jpg',
   },
   {
     slug: 'sonic-riot',
     name: 'Sonic Riot',
-    code: 'CAT-02',
+    code: 'CAT-03',
     tagline: 'LOUDER THAN THE ROOM.',
     description: 'Lini berbasis kebisingan visual, tipografi anthem, dan kultur musik keras. Bahan Combed 24s, regular fit, sablon DTF.',
     status: 'ACTIVE',
@@ -71,7 +80,7 @@ export const CATALOG: CatalogProduct[] = [
     slug: 'core-anthem',
     code: 'BSNG-01',
     name: 'The Core Anthem',
-    category: 'Sonic Riot',
+    category: 'Core Series',
     tagline: 'MAXIMUM NOISE.',
     lead: 'Seragam pergerakan untuk yang bicara tanpa berteriak.',
     description: 'Kaos katun combed 24s, regular fit, Jet Black. Logo BSNG. di dada, MAXIMUM NOISE. di punggung.',
