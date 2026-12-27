@@ -5,7 +5,7 @@
    - Lainnya   : Stale-While-Revalidate
    /dashboard/ sengaja dilewati: area internal, tidak boleh disajikan dari cache. */
 
-const CACHE_NAME = 'bsng-pwa-v6';
+const CACHE_NAME = 'bsng-pwa-v7';
 
 // Aset inti: cukup untuk membuka situs saat offline.
 const PRECACHE_URLS = [

@@ -38,7 +38,7 @@
   --section-y: clamp(72px, 10vw, 160px);
 
   /* Tata letak */
-  --wrap: 1320px;
-  --pad: clamp(18px, 4vw, 64px);
+  --wrap: 100%;
+  --pad: clamp(16px, 2vw, 28px);
   --nav-h: 72px;
 }
