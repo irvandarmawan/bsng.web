@@ -1,6 +1,8 @@
 ---
 // Slot foto. `src` diisi untuk foto asli; kosong → placeholder bertanda.
 // Jangan diganti gambar stok. Lihat docs/08-aset.md.
+import { base } from '../config/base';
+
 interface Props {
   ratio?: '4/5' | '1/1' | '3/4' | '16/9';
   caption?: string;
@@ -29,12 +31,17 @@ const DIMS = {
   '16/9': { width: 1280, height: 720 },
 } as const;
 const dim = DIMS[ratio];
+const resolvedSrc = src
+  ? /^(https?:)?\/\//.test(src) || src.startsWith('/')
+    ? src
+    : `${base}${src.replace(/^\.\//, '')}`
+  : undefined;
 ---
 
-{src ? (
+{resolvedSrc ? (
   <figure class="slot" style={`--slot-ratio:${ratio}`}>
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt ?? ''}
       width={dim.width}
       height={dim.height}
