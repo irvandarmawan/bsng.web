@@ -746,9 +746,9 @@ html.is-loaded #preloader .pre__fill {
   gap: var(--s3);
 }
 
-/* --------------------------------------------------------------------------
-   9. Lightbox / photo inspector
-   -------------------------------------------------------------------------- */
+[data-lightbox] {
+  cursor: zoom-in;
+}
 
 .lightbox {
   position: fixed;

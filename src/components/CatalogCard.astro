@@ -15,20 +15,35 @@ const categoryUrl = `${base}kategori/${catSlug}/`;
 ---
 
 <article class="catalog-card">
-  <a href={detailUrl} class="catalog-card__media">
-    {primaryImage ? (
-      <img
-        src={`${base}${primaryImage.src.replace(/^\//, '')}`}
-        alt={primaryImage.alt}
-        width={primaryImage.width}
-        height={primaryImage.height}
-        loading="lazy"
-        decoding="async"
-      />
-    ) : (
-      <div class="catalog-card__placeholder label">{product.code}</div>
+  <div class="catalog-card__media">
+    <a href={detailUrl} class="catalog-card__media-link">
+      {primaryImage ? (
+        <img
+          src={`${base}${primaryImage.src.replace(/^\//, '')}`}
+          alt={primaryImage.alt}
+          width={primaryImage.width}
+          height={primaryImage.height}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <div class="catalog-card__placeholder label">{product.code}</div>
+      )}
+    </a>
+    {primaryImage && (
+      <button
+        type="button"
+        class="catalog-card__zoom label"
+        data-lightbox
+        data-src={`${base}${primaryImage.src.replace(/^\//, '')}`}
+        data-alt={primaryImage.alt}
+        data-caption={`${product.code} — ${product.name}`}
+        aria-label={`Perbesar foto ${product.name}`}
+      >
+        + ZOOM
+      </button>
     )}
-  </a>
+  </div>
   <div class="catalog-card__body">
     <div class="catalog-card__meta">
       <span class="label">{product.code}</span>
@@ -60,19 +75,27 @@ const categoryUrl = `${base}kategori/${catSlug}/`;
   }
 
   .catalog-card__media {
+    position: relative;
     display: block;
     width: 100%;
-    background: var(--ink);
+    aspect-ratio: 1 / 1;
+    background: #0a0a0a;
     border-bottom: 1px solid var(--hairline);
     overflow: hidden;
+  }
+
+  .catalog-card__media-link {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   .catalog-card__media img {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 4/5;
-    object-fit: cover;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
     transition: transform .3s ease;
   }
 
@@ -80,8 +103,31 @@ const categoryUrl = `${base}kategori/${catSlug}/`;
     transform: scale(1.02);
   }
 
+  .catalog-card__zoom {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: rgba(10, 10, 10, 0.9);
+    border-top: 1px solid var(--hairline);
+    border-left: 1px solid var(--hairline);
+    border-bottom: 0;
+    border-right: 0;
+    color: var(--paper);
+    padding: 6px 10px;
+    border-radius: 0;
+    font-size: 10px;
+    cursor: pointer;
+    z-index: 2;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .catalog-card__zoom:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
   .catalog-card__placeholder {
-    aspect-ratio: 4/5;
+    aspect-ratio: 1 / 1;
     display: grid;
     place-items: center;
     color: var(--grey);

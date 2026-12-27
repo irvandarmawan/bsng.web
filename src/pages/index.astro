@@ -17,8 +17,8 @@ const specs = [
   { label: 'Bahan', value: '100% Cotton Combed 24s' },
   { label: 'Potongan', value: 'Regular fit' },
   { label: 'Warna', value: 'Jet Black' },
-  { label: 'Sablon', value: 'DTF premium, finishing doff' },
-  { label: 'Detail', value: 'Inside neck print, hangtag doff' },
+  { label: 'Sablon', value: 'DTF premium' },
+  { label: 'Detail', value: 'Inside neck print, hangtag' },
   { label: 'Harga', value: SITE.priceLabel },
 ];
 
@@ -58,7 +58,7 @@ const bandItems = [
   'ULTRAS MASSIMO RUMORE',
   'PUNK ROCK',
   'COMBED 24S',
-  'DTF DOFF',
+  'SABLON DTF',
   'RP159.000',
   'MADE TO ORDER',
 ];
@@ -75,7 +75,7 @@ const jsonLd = {
 
 <Base
   title="BSNG. — MAXIMUM NOISE. | Katalog & Seragam Pergerakan"
-  description="Koleksi pakaian pergerakan dari BSNG.: The Core Anthem, Ultras Massimo Rumore, dan Punk Rock. Combed 24s, sablon DTF doff. Rp159.000. Made to order."
+  description="Koleksi pakaian pergerakan dari BSNG.: The Core Anthem, Ultras Massimo Rumore, dan Punk Rock. Combed 24s, sablon DTF. Rp159.000. Made to order."
   jsonLd={jsonLd}
   preloader
 >
@@ -105,7 +105,7 @@ const jsonLd = {
         <ul class="hero__chips" data-reveal style="--delay:180ms" aria-label="Ringkasan koleksi">
           <li>3 Drops Aktif</li>
           <li>Combed 24s</li>
-          <li>Sablon DTF Doff</li>
+          <li>Sablon DTF</li>
           <li class="hero__chip-price">{SITE.priceLabel}</li>
         </ul>
 
@@ -281,7 +281,7 @@ const jsonLd = {
           benar, cukup dingin untuk dipakai seharian di iklim ini.
         </p>
         <p data-reveal style="--delay:120ms">
-          Sablon DTF dengan finishing doff menjaga fleksibilitas kain tanpa membuat bidang kaku di kulit.
+          Sablon DTF menjaga fleksibilitas kain tanpa membuat bidang kaku di kulit.
         </p>
         <div class="objek__spec">
           <SpecList items={specs} reveal />
@@ -308,7 +308,7 @@ const jsonLd = {
             <PhotoSlot
               ratio="1/1"
               src={`${base}images/katalog/core-anthem/detail.jpg`}
-              alt="Detail tekstur sablon DTF doff pada logo BSNG."
+              alt="Detail tekstur sablon DTF pada logo BSNG."
               caption="FIG. 03 — SABLON"
               showCaption
             />

@@ -103,6 +103,23 @@ const ogImage = image ?? new URL(`${base}og.jpg`, origin).href;
     </main>
     <Footer />
 
+    <div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Inspeksi foto">
+      <div class="lightbox__bar">
+        <span class="label" data-lb-index>01 / 01</span>
+        <div class="lightbox__actions">
+          <button type="button" class="btn btn--ghost btn--sm" data-lb-prev aria-label="Foto sebelumnya">←</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-lb-next aria-label="Foto berikutnya">→</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-lb-close aria-label="Tutup">TUTUP ✕</button>
+        </div>
+      </div>
+      <div class="lightbox__stage">
+        <img class="lightbox__img" data-lb-img src="" alt="" />
+      </div>
+      <div class="lightbox__foot">
+        <p class="label" data-lb-caption></p>
+      </div>
+    </div>
+
     <script>
       import { boot } from '../scripts/interactions';
 

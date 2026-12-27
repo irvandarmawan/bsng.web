@@ -561,16 +561,24 @@ function bootLightbox() {
 
   if (!triggers.length || !img) return;
 
-  const items = triggers.map((t) => ({
-    src: t.dataset.src || '',
-    alt: t.dataset.alt || '',
-    caption: t.dataset.caption || '',
-  }));
-
   let current = 0;
   let opener: HTMLElement | null = null;
 
+  const getItems = () =>
+    triggers.map((t) => {
+      const childImg = t.querySelector('img');
+      const src = t.dataset.src || childImg?.getAttribute('src') || '';
+      const alt = t.dataset.alt || childImg?.getAttribute('alt') || '';
+      const caption =
+        t.dataset.caption ||
+        t.closest('figure')?.querySelector('figcaption')?.textContent?.trim() ||
+        childImg?.getAttribute('alt') ||
+        '';
+      return { src, alt, caption };
+    });
+
   const paint = (i: number, animate = true) => {
+    const items = getItems();
     current = (i + items.length) % items.length;
     const item = items[current];
     img.src = item.src;
@@ -601,6 +609,9 @@ function bootLightbox() {
   };
 
   triggers.forEach((t, i) => {
+    if (!t.getAttribute('role')) t.setAttribute('role', 'button');
+    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '0');
+
     t.addEventListener('click', (e) => {
       e.preventDefault();
       open(i, t);
