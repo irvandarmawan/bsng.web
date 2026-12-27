@@ -48,7 +48,7 @@ const terracewearProducts = getProductsByCategory('Terracewear');
                 <div class="cat-card__badge-row">
                   <span class="label">{cat.code}</span>
                   <span class={`label ${cat.status === 'ACTIVE' ? 'text-red' : 'text-grey'}`}>
-                    {cat.status === 'ACTIVE' ? 'AKTIF / 3 DROPS' : 'SEGERA HADIR'}
+                    {cat.status === 'ACTIVE' ? `AKTIF / ${prods.length} DROPS` : 'SEGERA HADIR'}
                   </span>
                 </div>
               </div>

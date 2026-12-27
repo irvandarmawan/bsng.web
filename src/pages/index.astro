@@ -9,7 +9,7 @@ import EqBars from '../components/EqBars.astro';
 import Marquee from '../components/Marquee.astro';
 import CatalogCard from '../components/CatalogCard.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
-import { CATALOG, CATEGORIES } from '../data/catalog';
+import { CATALOG, CATEGORIES, getProductsByCategory } from '../data/catalog';
 import { SITE, hasShopee, hasTokopedia, hasTikTokShop, contactLink } from '../config/site';
 import { base } from '../config/base';
 
@@ -228,7 +228,7 @@ const jsonLd = {
           <div class="cat-preview-card__head">
             <span class="label">{cat.code}</span>
             <span class={`label ${cat.status === 'ACTIVE' ? 'text-red' : 'text-grey'}`}>
-              {cat.status === 'ACTIVE' ? '3 DROPS / AKTIF' : 'SEGERA HADIR'}
+              {cat.status === 'ACTIVE' ? `${getProductsByCategory(cat.name).length} DROPS / AKTIF` : 'SEGERA HADIR'}
             </span>
           </div>
           <h3 class="cat-preview-card__title">{cat.name}</h3>
